@@ -1,0 +1,472 @@
+/* ==========================================================================
+   MITRA CREATIONS - COMPONENTS STYLESHEET
+   Modals, Lightbox, Toasts, Drawers, FAQ Accordions, Reviews
+   ========================================================================== */
+
+/* ==========================================================================
+   MODAL BACKDROP & BASE
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(18, 5, 5, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-card {
+  background-color: #FFFFFF;
+  border-radius: var(--border-radius-lg);
+  border: 2px solid var(--color-gold);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay.active .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background-color: #F0ECE4;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--color-maroon-dark);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  z-index: 10;
+}
+
+.modal-close-btn:hover {
+  background-color: var(--color-maroon-primary);
+  color: #FFF;
+}
+
+/* ==========================================================================
+   IMAGE LIGHTBOX MODAL
+   ========================================================================== */
+.lightbox-modal .modal-card {
+  max-width: 850px;
+  background-color: #1A0D0D;
+  border-color: var(--color-gold);
+  color: #FFF;
+  padding: 0;
+  overflow: hidden;
+}
+
+.lightbox-content-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.lightbox-image-box {
+  width: 100%;
+  max-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0E0505;
+  padding: 20px;
+}
+
+.lightbox-image-box img {
+  max-width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: var(--border-radius-sm);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+
+.lightbox-caption-bar {
+  padding: 20px 24px;
+  background-color: #240909;
+  border-top: 1px solid rgba(212, 175, 55, 0.3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lightbox-title {
+  font-family: var(--font-devanagari);
+  font-size: 1.3rem;
+  color: var(--color-gold-light);
+}
+
+.lightbox-subtitle {
+  font-size: 0.85rem;
+  color: #D7CCC8;
+}
+
+/* ==========================================================================
+   ORDER SUCCESS CONFIRMATION MODAL
+   ========================================================================== */
+.order-success-card {
+  text-align: center;
+  padding: 40px 32px;
+}
+
+.success-icon-wrap {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-color: #E8F5E9;
+  border: 3px solid #4CAF50;
+  color: #2E7D32;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px auto;
+  font-size: 2.4rem;
+  animation: successPop 0.5s ease-out;
+}
+
+@keyframes successPop {
+  0% { transform: scale(0.4); opacity: 0; }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.order-success-title {
+  font-family: var(--font-devanagari);
+  font-size: 1.8rem;
+  color: var(--color-maroon-dark);
+  margin-bottom: 6px;
+}
+
+.order-id-badge {
+  display: inline-block;
+  background-color: #F7EFE1;
+  border: 1.5px solid var(--color-gold);
+  border-radius: var(--border-radius-full);
+  padding: 6px 18px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-maroon-primary);
+  margin: 12px 0 20px 0;
+  letter-spacing: 1px;
+}
+
+.order-recap-box {
+  background-color: #FAF6ED;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  padding: 20px;
+  text-align: left;
+  margin-bottom: 24px;
+  font-size: 0.9rem;
+}
+
+.order-recap-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--color-text-dark);
+}
+
+.order-recap-line:last-child {
+  margin-bottom: 0;
+  font-weight: 700;
+  border-top: 1px dashed var(--color-border);
+  padding-top: 8px;
+}
+
+.order-success-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  background-color: #380303;
+  color: #FFF;
+  border-left: 4px solid var(--color-gold);
+  padding: 14px 20px;
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.92rem;
+  max-width: 380px;
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast.show {
+  transform: translateX(0);
+}
+
+.toast-success {
+  background-color: #1B5E20;
+  border-left-color: #81C784;
+}
+
+.toast-info {
+  background-color: #0D47A1;
+  border-left-color: #64B5F6;
+}
+
+/* ==========================================================================
+   FAQ ACCORDION COMPONENT
+   ========================================================================== */
+.faq-wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.faq-item {
+  background-color: #FFFFFF;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  transition: var(--transition-normal);
+}
+
+.faq-item.active {
+  border-color: var(--color-gold);
+  box-shadow: var(--shadow-sm);
+}
+
+.faq-question {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  background-color: #FFF;
+  user-select: none;
+}
+
+.faq-question h4 {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-maroon-dark);
+}
+
+.faq-icon {
+  font-size: 1.2rem;
+  color: var(--color-gold-dark);
+  transition: transform 0.3s ease;
+}
+
+.faq-item.active .faq-icon {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.3s ease;
+  background-color: #FAF6ED;
+}
+
+.faq-item.active .faq-answer {
+  max-height: 250px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.faq-answer p {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+/* ==========================================================================
+   CUSTOMER REVIEWS / TESTIMONIALS
+   ========================================================================== */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.review-card {
+  background-color: #FFF;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.review-stars {
+  color: #FFA000;
+  font-size: 1rem;
+  margin-bottom: 14px;
+}
+
+.review-text {
+  font-size: 0.95rem;
+  color: var(--color-text-dark);
+  line-height: 1.7;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+.review-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 14px;
+}
+
+.review-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--color-maroon-primary);
+  color: var(--color-gold-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.review-author-info h5 {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-maroon-dark);
+}
+
+.review-author-info span {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   OWNER / ADMIN DRAWER (FOR TESTING GOOGLE SHEETS & VIEWING ORDERS)
+   ========================================================================== */
+.admin-drawer {
+  position: fixed;
+  top: 0;
+  right: -420px;
+  width: 100%;
+  max-width: 400px;
+  height: 100%;
+  background-color: #FFFFFF;
+  border-left: 3px solid var(--color-gold);
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.25);
+  z-index: 1500;
+  transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-drawer.open {
+  right: 0;
+}
+
+.admin-drawer-header {
+  background: var(--color-maroon-primary);
+  color: #FFF;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-drawer-header h4 {
+  color: var(--color-gold-light);
+  font-size: 1.15rem;
+}
+
+.admin-drawer-body {
+  padding: 20px;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.admin-box {
+  background-color: #F8F4EC;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-sm);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-box h5 {
+  font-size: 0.9rem;
+  color: var(--color-maroon-dark);
+  margin-bottom: 8px;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #9E9E9E;
+}
+
+.status-dot.connected {
+  background-color: #4CAF50;
+}
+
+.status-dot.disconnected {
+  background-color: #F44336;
+}
+
+@media (max-width: 992px) {
+  .reviews-grid {
+    grid-template-columns: 1fr;
+  }
+}

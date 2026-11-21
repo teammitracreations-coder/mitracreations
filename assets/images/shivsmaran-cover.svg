@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3d0303"/>
+      <stop offset="40%" stop-color="#5a0808"/>
+      <stop offset="80%" stop-color="#2a0202"/>
+      <stop offset="100%" stop-color="#140101"/>
+    </linearGradient>
+    <linearGradient id="goldSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCEABB"/>
+      <stop offset="35%" stop-color="#F8B500"/>
+      <stop offset="70%" stop-color="#FCEABB"/>
+      <stop offset="100%" stop-color="#B8860B"/>
+    </linearGradient>
+    <linearGradient id="kesari" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF8A00"/>
+      <stop offset="100%" stop-color="#E52E71"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#FFA000" stop-opacity="0.35"/>
+      <stop offset="70%" stop-color="#D84315" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Background Base with Drop Shadow -->
+  <rect x="25" y="40" width="550" height="780" rx="16" fill="url(#bgGrad)" filter="url(#shadow)" stroke="url(#goldSheen)" stroke-width="3"/>
+  <rect x="42" y="57" width="516" height="746" rx="10" fill="none" stroke="#F8B500" stroke-width="1.2" stroke-opacity="0.6" stroke-dasharray="8,4"/>
+
+  <!-- Top Spiral Binding Simulation -->
+  <g id="wire-binding">
+    <rect x="45" y="32" width="510" height="14" rx="7" fill="#1C1C1C" stroke="#444" stroke-width="1"/>
+    <!-- Wire loops -->
+    <g fill="#D4AF37" stroke="#333" stroke-width="0.8">
+      <circle cx="70" cy="38" r="5"/><circle cx="100" cy="38" r="5"/>
+      <circle cx="130" cy="38" r="5"/><circle cx="160" cy="38" r="5"/>
+      <circle cx="190" cy="38" r="5"/><circle cx="220" cy="38" r="5"/>
+      <circle cx="250" cy="38" r="5"/><circle cx="280" cy="38" r="5"/>
+      <circle cx="320" cy="38" r="5"/><circle cx="350" cy="38" r="5"/>
+      <circle cx="380" cy="38" r="5"/><circle cx="410" cy="38" r="5"/>
+      <circle cx="440" cy="38" r="5"/><circle cx="470" cy="38" r="5"/>
+      <circle cx="500" cy="38" r="5"/><circle cx="530" cy="38" r="5"/>
+    </g>
+    <!-- Central Wall Hanging Hook -->
+    <path d="M285 30 C285 14 315 14 315 30" fill="none" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Ornate Corner Motifs -->
+  <g fill="none" stroke="url(#goldSheen)" stroke-width="2">
+    <!-- Top Left -->
+    <path d="M48 95 L48 65 L78 65 M58 75 L75 75 M58 75 L58 92"/>
+    <!-- Top Right -->
+    <path d="M552 95 L552 65 L522 65 M542 75 L525 75 M542 75 L542 92"/>
+    <!-- Bottom Left -->
+    <path d="M48 765 L48 795 L78 795 M58 785 L75 785 M58 785 L58 768"/>
+    <!-- Bottom Right -->
+    <path d="M552 765 L552 795 L522 795 M542 785 L525 785 M542 785 L542 768"/>
+  </g>
+
+  <!-- Sun Glow Atmosphere -->
+  <circle cx="300" cy="320" r="220" fill="url(#sunGlow)"/>
+
+  <!-- Top Brand Seal -->
+  <g transform="translate(300, 100)" text-anchor="middle">
+    <text y="0" font-family="'Cinzel', Georgia, serif" font-size="13" font-weight="600" letter-spacing="4" fill="#FCEABB">
+      MITRA CREATIONS PRESENTS
+    </text>
+    <text y="22" font-family="'Inter', sans-serif" font-size="10" letter-spacing="3" fill="#FFB300" opacity="0.9">
+      COLLECTOR'S EDITION WALL CALENDAR
+    </text>
+    <path d="M-80 32 L80 32" stroke="url(#goldSheen)" stroke-width="1"/>
+    <circle cx="0" cy="32" r="3" fill="#FF8A00"/>
+  </g>
+
+  <!-- Main Marathi Title: शिवस्मरण -->
+  <g transform="translate(300, 195)" text-anchor="middle">
+    <text y="0" font-family="'Yatra One', 'Rozha One', 'Noto Serif Devanagari', serif" font-size="52" font-weight="800" fill="url(#goldSheen)" letter-spacing="2">
+      शिवस्मरण
+    </text>
+    <text y="32" font-family="'Cinzel', Georgia, serif" font-size="19" font-weight="700" letter-spacing="6" fill="#FFFFFF">
+      SHIVSMARAN
+    </text>
+    <text y="54" font-family="'Inter', sans-serif" font-size="12" font-weight="600" letter-spacing="3" fill="#FFA726">
+      2026 - 2027
+    </text>
+    <text y="70" font-family="'Noto Serif Devanagari', serif" font-size="11" fill="#FFCC80">
+      शिवशक ३५३ • शके १९४८
+    </text>
+  </g>
+
+  <!-- Raigad Fort Silhouette & Moon Graphic in Center -->
+  <g transform="translate(70, 290)">
+    <!-- Crescent Moon / Chandrarekha -->
+    <path d="M230 40 A35 35 0 0 0 255 10 A40 40 0 1 1 230 40 Z" fill="#FFE082" opacity="0.85"/>
+    
+    <!-- Fort Raigad Bastion & Nagarkhana Silhouette -->
+    <path d="M 10 220 L 70 200 L 90 208 L 120 185 L 145 190 L 160 160 L 180 160 L 190 190 L 250 170 L 290 130 L 320 130 L 340 165 L 390 180 L 415 170 L 435 220 Z" fill="#180404" stroke="#F8B500" stroke-width="1.2" opacity="0.95"/>
+    <rect x="295" y="140" width="10" height="15" fill="#FFA000" opacity="0.7"/>
+    <rect x="310" y="140" width="8" height="15" fill="#FFA000" opacity="0.7"/>
+
+    <!-- Bhagwa Dhwaj (Maratha Saffron Flag) flying high -->
+    <path d="M 330 85 L 330 130" stroke="#FCEABB" stroke-width="2"/>
+    <path d="M 330 85 L 380 98 L 355 106 L 385 117 L 330 117 Z" fill="#FF6D00" stroke="#FFE082" stroke-width="0.8"/>
+
+    <!-- Royal Equestrian Silhouette / Chhatrapati Shivaji Maharaj Iconic Profile -->
+    <g transform="translate(180, 55) scale(0.7)" fill="url(#goldSheen)">
+      <!-- Jiretop (Royal Turban) & Feather -->
+      <path d="M 70 45 C 70 25 88 15 105 25 C 115 32 110 50 100 55 C 90 60 75 58 70 45 Z"/>
+      <path d="M 100 22 C 112 8 118 5 125 2 C 122 10 116 18 106 24 Z" fill="#FFF"/>
+      <!-- Profile Beard & Mustache -->
+      <path d="M 85 55 C 80 65 72 75 62 80 C 68 83 78 82 85 75 C 92 85 96 95 102 105 C 108 95 110 80 105 70 Z"/>
+      <!-- Sword (Bhavani Talwar) Hilt -->
+      <path d="M 45 120 L 30 135 L 35 140 L 50 125 Z M 48 118 L 110 55" stroke="url(#goldSheen)" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- The Holy Rajmudra Octagon Seal & Shloka -->
+  <g transform="translate(300, 580)" text-anchor="middle">
+    <!-- Octagon Backdrop -->
+    <polygon points="0,-48 38,-35 48,0 38,35 0,48 -38,35 -48,0 -38,-35" fill="#2E0404" stroke="url(#goldSheen)" stroke-width="2"/>
+    <text y="-18" font-family="'Noto Serif Devanagari', serif" font-size="9" font-weight="600" fill="#FFE082">
+      प्रतिपच्चंद्रलेखेव वर्धिष्णुर्विश्ववंदिता ।
+    </text>
+    <text y="-2" font-family="'Noto Serif Devanagari', serif" font-size="9" font-weight="600" fill="#FFE082">
+      शाहसूनोः शिवस्यैषा मुद्रा भद्राय राजते ॥
+    </text>
+    <text y="18" font-family="'Inter', sans-serif" font-size="7.5" font-weight="600" letter-spacing="1" fill="#FFB300">
+      THE SACRED SEAL OF SWARAJYA
+    </text>
+  </g>
+
+  <!-- Feature Highlights Footer -->
+  <g transform="translate(300, 680)" text-anchor="middle">
+    <rect x="-210" y="0" width="420" height="60" rx="8" fill="#1E0303" stroke="#F8B500" stroke-width="1" stroke-opacity="0.6"/>
+    
+    <text x="-135" y="24" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#FFF">
+      12 ROYAL PAGES
+    </text>
+    <text x="-135" y="42" font-family="'Inter', sans-serif" font-size="9" fill="#FFA726">
+      Rare Fort Sketches
+    </text>
+    
+    <line x1="-65" y1="12" x2="-65" y2="48" stroke="#4A1010" stroke-width="1"/>
+
+    <text x="0" y="24" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#FFF">
+      250 GSM MATTE
+    </text>
+    <text x="0" y="42" font-family="'Inter', sans-serif" font-size="9" fill="#FFA726">
+      Archival Velvet Art Paper
+    </text>
+
+    <line x1="65" y1="12" x2="65" y2="48" stroke="#4A1010" stroke-width="1"/>
+
+    <text x="135" y="24" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#FFF">
+      TITHI & SHAKE
+    </text>
+    <text x="135" y="42" font-family="'Inter', sans-serif" font-size="9" fill="#FFA726">
+      Authentic Historical Dates
+    </text>
+  </g>
+
+  <!-- Footnote -->
+  <text x="300" y="785" text-anchor="middle" font-family="'Inter', sans-serif" font-size="10" letter-spacing="2" fill="#D4AF37">
+    ★ AN INSPIRATION FOR EVERY HOME AND WORKSPACE ★
+  </text>
+</svg>
