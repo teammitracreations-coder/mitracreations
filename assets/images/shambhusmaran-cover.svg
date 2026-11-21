@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="100%" height="100%">
+  <defs>
+    <linearGradient id="shambhuBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141E30"/>
+      <stop offset="35%" stop-color="#243B55"/>
+      <stop offset="75%" stop-color="#1F1C2C"/>
+      <stop offset="100%" stop-color="#0F0C20"/>
+    </linearGradient>
+    <linearGradient id="shambhuGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE79A"/>
+      <stop offset="30%" stop-color="#FFAA00"/>
+      <stop offset="70%" stop-color="#FFD700"/>
+      <stop offset="100%" stop-color="#B8860B"/>
+    </linearGradient>
+    <linearGradient id="royalOrange" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF7043"/>
+      <stop offset="100%" stop-color="#D84315"/>
+    </linearGradient>
+    <radialGradient id="shambhuGlow" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#FFB300" stop-opacity="0.3"/>
+      <stop offset="70%" stop-color="#283E51" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Background Base with Drop Shadow -->
+  <rect x="25" y="40" width="550" height="780" rx="16" fill="url(#shambhuBg)" filter="url(#shadow)" stroke="url(#shambhuGold)" stroke-width="3"/>
+  <rect x="42" y="57" width="516" height="746" rx="10" fill="none" stroke="#FFD700" stroke-width="1.2" stroke-opacity="0.6" stroke-dasharray="8,4"/>
+
+  <!-- Top Spiral Binding Simulation -->
+  <g id="wire-binding">
+    <rect x="45" y="32" width="510" height="14" rx="7" fill="#151E28" stroke="#37474F" stroke-width="1"/>
+    <!-- Wire loops -->
+    <g fill="#FFD700" stroke="#263238" stroke-width="0.8">
+      <circle cx="70" cy="38" r="5"/><circle cx="100" cy="38" r="5"/>
+      <circle cx="130" cy="38" r="5"/><circle cx="160" cy="38" r="5"/>
+      <circle cx="190" cy="38" r="5"/><circle cx="220" cy="38" r="5"/>
+      <circle cx="250" cy="38" r="5"/><circle cx="280" cy="38" r="5"/>
+      <circle cx="320" cy="38" r="5"/><circle cx="350" cy="38" r="5"/>
+      <circle cx="380" cy="38" r="5"/><circle cx="410" cy="38" r="5"/>
+      <circle cx="440" cy="38" r="5"/><circle cx="470" cy="38" r="5"/>
+      <circle cx="500" cy="38" r="5"/><circle cx="530" cy="38" r="5"/>
+    </g>
+    <!-- Central Wall Hanging Hook -->
+    <path d="M285 30 C285 14 315 14 315 30" fill="none" stroke="#FFD700" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Ornate Corner Motifs -->
+  <g fill="none" stroke="url(#shambhuGold)" stroke-width="2">
+    <!-- Top Left -->
+    <path d="M48 95 L48 65 L78 65 M58 75 L75 75 M58 75 L58 92"/>
+    <!-- Top Right -->
+    <path d="M552 95 L552 65 L522 65 M542 75 L525 75 M542 75 L542 92"/>
+    <!-- Bottom Left -->
+    <path d="M48 765 L48 795 L78 795 M58 785 L75 785 M58 785 L58 768"/>
+    <!-- Bottom Right -->
+    <path d="M552 765 L552 795 L522 795 M542 785 L525 785 M542 785 L542 768"/>
+  </g>
+
+  <!-- Radiant Aura -->
+  <circle cx="300" cy="320" r="220" fill="url(#shambhuGlow)"/>
+
+  <!-- Top Brand Seal -->
+  <g transform="translate(300, 100)" text-anchor="middle">
+    <text y="0" font-family="'Cinzel', Georgia, serif" font-size="13" font-weight="600" letter-spacing="4" fill="#FFE79A">
+      MITRA CREATIONS PRESENTS
+    </text>
+    <text y="22" font-family="'Inter', sans-serif" font-size="10" letter-spacing="3" fill="#FFB74D" opacity="0.9">
+      DHARMAVEER COLLECTOR'S EDITION
+    </text>
+    <path d="M-80 32 L80 32" stroke="url(#shambhuGold)" stroke-width="1"/>
+    <circle cx="0" cy="32" r="3" fill="#FFB74D"/>
+  </g>
+
+  <!-- Main Marathi Title: शंभूस्मरण -->
+  <g transform="translate(300, 195)" text-anchor="middle">
+    <text y="0" font-family="'Yatra One', 'Rozha One', 'Noto Serif Devanagari', serif" font-size="52" font-weight="800" fill="url(#shambhuGold)" letter-spacing="2">
+      शंभूस्मरण
+    </text>
+    <text y="32" font-family="'Cinzel', Georgia, serif" font-size="19" font-weight="700" letter-spacing="6" fill="#FFFFFF">
+      SHAMBHUSMARAN
+    </text>
+    <text y="54" font-family="'Inter', sans-serif" font-size="12" font-weight="600" letter-spacing="3" fill="#FFB74D">
+      2026 - 2027
+    </text>
+    <text y="70" font-family="'Noto Serif Devanagari', serif" font-size="11" fill="#FFE082">
+      छत्रपती संभाजी महाराज जीवनगाथा
+    </text>
+  </g>
+
+  <!-- Center Graphic: Fort Panhala Ramparts, Flaming Torch & Royal Sword Silhouette -->
+  <g transform="translate(70, 280)">
+    <!-- Fortress Silhouette -->
+    <path d="M 10 230 L 80 210 L 110 215 L 140 180 L 180 180 L 210 205 L 260 170 L 310 135 L 340 135 L 360 170 L 410 190 L 440 230 Z" fill="#0A0E17" stroke="#FFD700" stroke-width="1.2" opacity="0.95"/>
+    <rect x="315" y="145" width="10" height="15" fill="#FF9800" opacity="0.7"/>
+
+    <!-- Dhwaj Pole & Bhagwa Flag -->
+    <path d="M 345 85 L 345 135" stroke="#FFE79A" stroke-width="2"/>
+    <path d="M 345 85 L 395 98 L 370 106 L 400 117 L 345 117 Z" fill="#FF7043" stroke="#FFE79A" stroke-width="0.8"/>
+
+    <!-- Royal Sword (Talwar) Crossed with Sacred Quill / Feather Pen (Warrior & Scholar) -->
+    <g transform="translate(230, 90)">
+      <!-- Sword -->
+      <line x1="-50" y1="90" x2="60" y2="-40" stroke="url(#shambhuGold)" stroke-width="4"/>
+      <!-- Sword Crossguard -->
+      <line x1="-35" y1="65" x2="-20" y2="80" stroke="#FFE79A" stroke-width="5"/>
+      <circle cx="-42" cy="78" r="5" fill="#FFB74D"/>
+      <!-- Quill Pen (Budhabhushanam) -->
+      <path d="M -50 -40 C -10 -20 10 20 50 90 C 35 70 20 40 -10 20 Z" fill="#E0E0E0" opacity="0.8"/>
+      <line x1="-50" y1="-40" x2="50" y2="90" stroke="#FFD700" stroke-width="1.2"/>
+    </g>
+
+    <!-- Royal Warrior Silhouette of Chhatrapati Sambhaji Maharaj -->
+    <g transform="translate(185, 30) scale(0.72)" fill="url(#shambhuGold)">
+      <!-- Turban & Kalgi -->
+      <path d="M 65 45 C 65 20 85 10 105 20 C 115 28 112 50 102 55 C 90 60 72 58 65 45 Z"/>
+      <path d="M 98 16 C 110 2 118 -2 126 -5 C 122 5 115 14 104 18 Z" fill="#FFF"/>
+      <!-- Strong Jawline & Mustache -->
+      <path d="M 80 55 C 75 65 65 75 52 80 C 60 83 72 82 80 75 C 88 85 92 95 98 105 C 105 95 108 80 102 70 Z"/>
+    </g>
+  </g>
+
+  <!-- Budhabhushanam Sanskrit Shloka Card -->
+  <g transform="translate(300, 580)" text-anchor="middle">
+    <rect x="-220" y="-45" width="440" height="90" rx="8" fill="#0D1524" stroke="url(#shambhuGold)" stroke-width="1.5"/>
+    <text y="-20" font-family="'Noto Serif Devanagari', serif" font-size="10.5" font-weight="600" fill="#FFE79A">
+      कलिकालभुजंगमावलीवलयीभूतमिदं महीतलम् ।
+    </text>
+    <text y="0" font-family="'Noto Serif Devanagari', serif" font-size="10.5" font-weight="600" fill="#FFE79A">
+      अवतीर्य यदभ्यरक्षत प्रभुवर्यो जगतीं तमोपहः ॥
+    </text>
+    <text y="22" font-family="'Inter', sans-serif" font-size="8.5" font-weight="500" letter-spacing="1" fill="#FFB74D">
+      — श्री छत्रपती संभाजी महाराज विरचित 'बुधभूषणम्' ग्रंथातून
+    </text>
+  </g>
+
+  <!-- Feature Highlights Footer -->
+  <g transform="translate(300, 680)" text-anchor="middle">
+    <rect x="-210" y="0" width="420" height="60" rx="8" fill="#0C1322" stroke="#FFD700" stroke-width="1" stroke-opacity="0.6"/>
+    
+    <text x="-135" y="24" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#FFF">
+      12 CHAPTERS
+    </text>
+    <text x="-135" y="42" font-family="'Inter', sans-serif" font-size="9" fill="#FFB74D">
+      Valor & Literature
+    </text>
+    
+    <line x1="-65" y1="12" x2="-65" y2="48" stroke="#1E293B" stroke-width="1"/>
+
+    <text x="0" y="24" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#FFF">
+      250 GSM MATTE
+    </text>
+    <text x="0" y="42" font-family="'Inter', sans-serif" font-size="9" fill="#FFB74D">
+      Archival Velvet Stock
+    </text>
+
+    <line x1="65" y1="12" x2="65" y2="48" stroke="#1E293B" stroke-width="1"/>
+
+    <text x="135" y="24" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#FFF">
+      AUTHENTIC DATES
+    </text>
+    <text x="135" y="42" font-family="'Inter', sans-serif" font-size="9" fill="#FFB74D">
+      Rare Historical Events
+    </text>
+  </g>
+
+  <!-- Footnote -->
+  <text x="300" y="785" text-anchor="middle" font-family="'Inter', sans-serif" font-size="10" letter-spacing="2" fill="#FFD700">
+    ★ SUPREME SACRIFICE & UNCONQUERED VALOR ★
+  </text>
+</svg>

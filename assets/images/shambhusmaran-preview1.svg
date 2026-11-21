@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="100%" height="100%">
+  <defs>
+    <linearGradient id="shambhuPageBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCFCFD"/>
+      <stop offset="100%" stop-color="#EFF2F7"/>
+    </linearGradient>
+    <linearGradient id="navyAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F2027"/>
+      <stop offset="50%" stop-color="#203A43"/>
+      <stop offset="100%" stop-color="#2C5364"/>
+    </linearGradient>
+    <filter id="pageShadow">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Page Sheet -->
+  <rect x="30" y="30" width="540" height="790" rx="12" fill="url(#shambhuPageBg)" stroke="#2C5364" stroke-width="2" filter="url(#pageShadow)"/>
+
+  <!-- Top Binding -->
+  <g fill="#333">
+    <rect x="40" y="22" width="520" height="12" rx="6" fill="#1C2833"/>
+    <g fill="#F1C40F">
+      <circle cx="65" cy="28" r="4"/><circle cx="100" cy="28" r="4"/><circle cx="135" cy="28" r="4"/>
+      <circle cx="170" cy="28" r="4"/><circle cx="205" cy="28" r="4"/><circle cx="240" cy="28" r="4"/>
+      <circle cx="275" cy="28" r="4"/><circle cx="310" cy="28" r="4"/><circle cx="345" cy="28" r="4"/>
+      <circle cx="380" cy="28" r="4"/><circle cx="415" cy="28" r="4"/><circle cx="450" cy="28" r="4"/>
+      <circle cx="485" cy="28" r="4"/><circle cx="520" cy="28" r="4"/>
+    </g>
+    <!-- Wall Hook -->
+    <path d="M285 22 C285 8 315 8 315 22" fill="none" stroke="#F1C40F" stroke-width="3"/>
+  </g>
+
+  <!-- Header Banner -->
+  <rect x="50" y="48" width="500" height="42" fill="#1A252F" rx="6"/>
+  <text x="70" y="74" font-family="'Yatra One', serif" font-size="18" fill="#F1C40F">शंभूस्मरण दिनदर्शिका</text>
+  <text x="320" y="74" font-family="'Cinzel', Georgia, serif" font-size="13" font-weight="700" fill="#FFF">JANUARY / पौष - माघ</text>
+  <text x="525" y="74" font-family="'Inter', sans-serif" font-size="14" font-weight="700" fill="#E67E22" text-anchor="end">2027</text>
+
+  <!-- Illustration Frame: Chhatrapati Sambhaji Maharaj Coronation at Fort Raigad -->
+  <rect x="50" y="100" width="500" height="270" rx="8" fill="#0E1724" stroke="#D4AF37" stroke-width="2"/>
+  
+  <g transform="translate(60, 110)">
+    <!-- Sky & Starfield / Moonlight -->
+    <rect x="0" y="0" width="480" height="250" fill="#141E30" rx="6"/>
+    <circle cx="240" cy="85" r="60" fill="#F39C12" opacity="0.4"/>
+    <circle cx="240" cy="85" r="40" fill="#F1C40F" opacity="0.65"/>
+    
+    <!-- Silhouette of Raigad Fort Bastion & Royal Canopy -->
+    <path d="M 190 220 L 190 120 L 290 120 L 290 220 Z" fill="#0A0E17"/>
+    <polygon points="175,120 240,60 305,120" fill="#D35400" stroke="#F1C40F" stroke-width="1.5"/>
+    
+    <!-- Royal Figure of Dharmaveer Chhatrapati Sambhaji Maharaj -->
+    <path d="M 215 160 C 215 138 230 128 240 128 C 250 128 265 138 265 160 L 270 215 L 210 215 Z" fill="#F39C12"/>
+    
+    <!-- Two Swords (Dual Blades Master) -->
+    <line x1="200" y1="140" x2="180" y2="210" stroke="#FFF" stroke-width="2.5"/>
+    <line x1="280" y1="140" x2="300" y2="210" stroke="#FFF" stroke-width="2.5"/>
+    
+    <!-- Overlay description -->
+    <rect x="15" y="195" width="450" height="45" rx="6" fill="#000000" fill-opacity="0.75"/>
+    <text x="30" y="217" font-family="'Noto Serif Devanagari', serif" font-size="13" font-weight="700" fill="#F1C40F">
+      १६ जानेवारी १६८१ : छत्रपती संभाजी महाराजांचा राज्याभिषेक सोहळा
+    </text>
+    <text x="30" y="233" font-family="'Noto Serif Devanagari', serif" font-size="10" fill="#ECF0F1">
+      "शंभूराजे म्हणजे असीम पराक्रम, अद्वितीय विद्वत्ता आणि अढळ निष्ठा!" — बुधभूषणम् संदर्भ
+    </text>
+  </g>
+
+  <!-- Calendar Grid Table -->
+  <g transform="translate(50, 385)">
+    <!-- Days of Week Header -->
+    <g font-family="'Inter', sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="0" y="0" width="70" height="28" fill="#1A5276" rx="3"/><text x="35" y="19" fill="#FFF">SUN / रवी</text>
+      <rect x="72" y="0" width="70" height="28" fill="#2C3E50" rx="3"/><text x="107" y="19" fill="#FFF">MON / सोम</text>
+      <rect x="144" y="0" width="70" height="28" fill="#2C3E50" rx="3"/><text x="179" y="19" fill="#FFF">TUE / मंगळ</text>
+      <rect x="216" y="0" width="70" height="28" fill="#2C3E50" rx="3"/><text x="251" y="19" fill="#FFF">WED / बुध</text>
+      <rect x="288" y="0" width="70" height="28" fill="#2C3E50" rx="3"/><text x="323" y="19" fill="#FFF">THU / गुरु</text>
+      <rect x="360" y="0" width="70" height="28" fill="#2C3E50" rx="3"/><text x="395" y="19" fill="#FFF">FRI / शुक्र</text>
+      <rect x="432" y="0" width="68" height="28" fill="#2C3E50" rx="3"/><text x="466" y="19" fill="#FFF">SAT / शनी</text>
+    </g>
+
+    <!-- Sample Week Rows Grid -->
+    <g transform="translate(0, 35)">
+      <rect x="0" y="0" width="70" height="52" fill="#EBF5FB" stroke="#BDC3C7"/><text x="63" y="24" font-family="'Cinzel', serif" font-size="16" font-weight="700" fill="#2980B9" text-anchor="end">10</text>
+      <rect x="72" y="0" width="70" height="52" fill="#FFF" stroke="#BDC3C7"/><text x="135" y="24" font-family="'Cinzel', serif" font-size="16" font-weight="700" fill="#333" text-anchor="end">11</text>
+      <rect x="144" y="0" width="70" height="52" fill="#FFF" stroke="#BDC3C7"/><text x="207" y="24" font-family="'Cinzel', serif" font-size="16" font-weight="700" fill="#333" text-anchor="end">12</text><text x="150" y="44" font-family="'Inter', sans-serif" font-size="8" fill="#777">स्वामी विवेकानंद</text>
+      <rect x="216" y="0" width="70" height="52" fill="#FFF" stroke="#BDC3C7"/><text x="279" y="24" font-family="'Cinzel', serif" font-size="16" font-weight="700" fill="#333" text-anchor="end">13</text>
+      <rect x="288" y="0" width="70" height="52" fill="#FFF" stroke="#BDC3C7"/><text x="351" y="24" font-family="'Cinzel', serif" font-size="16" font-weight="700" fill="#333" text-anchor="end">14</text><text x="296" y="44" font-family="'Inter', sans-serif" font-size="8" fill="#E67E22">मकर संक्रांत</text>
+      <rect x="360" y="0" width="70" height="52" fill="#FFF" stroke="#BDC3C7"/><text x="423" y="24" font-family="'Cinzel', serif" font-size="16" font-weight="700" fill="#333" text-anchor="end">15</text>
+      
+      <!-- JAN 16 HIGHLIGHT: SHAMBHURAJE CORONATION -->
+      <rect x="432" y="0" width="68" height="52" fill="#FEF9E7" stroke="#F39C12" stroke-width="2"/>
+      <text x="492" y="24" font-family="'Cinzel', serif" font-size="18" font-weight="800" fill="#B7950B" text-anchor="end">16</text>
+      <rect x="434" y="28" width="64" height="22" fill="#D35400" rx="2"/>
+      <text x="466" y="42" font-family="'Noto Serif Devanagari', serif" font-size="8" font-weight="700" fill="#FFF" text-anchor="middle">शंभू राज्याभिषेक</text>
+    </g>
+
+    <!-- Historical Reference Notes Box -->
+    <g transform="translate(0, 98)">
+      <rect x="0" y="0" width="500" height="205" rx="6" fill="#F4F6F7" stroke="#34495E" stroke-width="1"/>
+      <rect x="0" y="0" width="500" height="26" fill="#1B2631" rx="6 6 0 0"/>
+      <text x="15" y="18" font-family="'Noto Serif Devanagari', serif" font-size="11" font-weight="700" fill="#F1C40F">
+        ⚔️ शंभूकालीन रणसंग्राम व ऐतिहासिक संदर्भ (Shambhu Chronicles)
+      </text>
+
+      <text x="15" y="48" font-family="'Noto Serif Devanagari', serif" font-size="10" fill="#2C3E50">
+        • <tspan font-weight="700" fill="#922B21">१६ जानेवारी १६८१ :</tspan> दुर्गराज रायगडावर छत्रपती संभाजी महाराजांचा विधिपूर्वक राज्याभिषेक सोहळा पार पडला.
+      </text>
+      <text x="15" y="72" font-family="'Noto Serif Devanagari', serif" font-size="10" fill="#2C3E50">
+        • <tspan font-weight="700" fill="#922B21">३० जानेवारी १६८१ :</tspan> बुरहानपूर मोहीम — मराठ्यांच्या सैन्याने मुघलांचे संपन्न व्यापारी ठाणे जिंकून स्वराज्य तिजोरीत भर घातली.
+      </text>
+      <text x="15" y="96" font-family="'Noto Serif Devanagari', serif" font-size="10" fill="#2C3E50">
+        • <tspan font-weight="700" fill="#922B21">९ वर्षात १२८ लढाया :</tspan> छत्रपती संभाजी महाराजांच्या नेतृत्वात मराठ्यांनी एकही लढाई गमावली नाही!
+      </text>
+      <text x="15" y="120" font-family="'Noto Serif Devanagari', serif" font-size="10" fill="#2C3E50">
+        • <tspan font-weight="700" fill="#922B21">साहित्य संपदा :</tspan> वयाच्या अवघ्या चौदाव्या वर्षी 'बुधभूषणम्' ग्रंथाची निर्मिती करून राजधर्म व नीतिशास्त्राचे निरूपण केले.
+      </text>
+      <text x="15" y="144" font-family="'Noto Serif Devanagari', serif" font-size="10" fill="#2C3E50">
+        • <tspan font-weight="700" fill="#922B21">जलदुर्ग अजिंक्यता :</tspan> जंजिरा आणि खांदेरी-उंदेरीच्या सागरी लढायांमध्ये सिद्धी व इंग्रजांना पाणी पाजले.
+      </text>
+
+      <!-- Bottom Quality Watermark -->
+      <line x1="15" y1="168" x2="485" y2="168" stroke="#BDC3C7" stroke-width="1"/>
+      <text x="250" y="188" font-family="'Inter', sans-serif" font-size="8.5" letter-spacing="1" fill="#566573" text-anchor="middle">
+        MITRA CREATIONS • 250 GSM MATTE ART PRINT • TRIBUTE TO DHARMAVEER SAMBHAJI MAHARAJ
+      </text>
+    </g>
+  </g>
+
+  <!-- Bottom Page Number -->
+  <text x="300" y="785" font-family="'Inter', sans-serif" font-size="10" font-weight="600" fill="#7F8C8D" text-anchor="middle">
+    PAGE 01 / 12 • SHAMBHUSMARAN 2026-27
+  </text>
+</svg>
