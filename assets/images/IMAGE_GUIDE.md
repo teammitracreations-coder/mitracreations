@@ -1,19 +1,28 @@
-# Mitra Creations - Image & Photo Customization Guide
+# MITRA CREATIONS - Official Logo & Image Guidelines
 
-This folder contains the visual assets for the Mitra Creations website. High-fidelity SVG graphics are included by default so the website looks stunning right away. You can easily replace any of these with your actual high-resolution camera photos of the physical calendars.
+## 1. Brand Logo (Section 2.1)
 
-## How to Replace with Your Real Photos
+The official **MITRA CREATIONS** logo will be supplied separately by the business owner.
 
-Simply save your photos into this folder (`assets/images/`) with the corresponding filenames:
+> **CRITICAL RULE**: The logo must be used in its original form. Do not redesign, distort, stretch, or unnecessarily modify it.
 
-| Item | Recommended Filename | Ideal Resolution | Description |
-|------|----------------------|------------------|-------------|
-| **Brand Logo** | `logo.png` or `logo.svg` | 400 x 120 px (transparent) | Your official Mitra Creations logo |
-| **Shivsmaran Cover** | `shivsmaran-cover.jpg` / `.png` | 800 x 1100 px (3:4 ratio) | High-res photo of the Shivsmaran calendar front cover |
-| **Shivsmaran Inner Page** | `shivsmaran-preview1.jpg` | 800 x 1100 px | Close-up shot of June / Rajyabhishek page or fort sketches |
-| **Shambhusmaran Cover** | `shambhusmaran-cover.jpg` / `.png` | 800 x 1100 px | High-res photo of Shambhusmaran front cover |
-| **Shambhusmaran Inner Page** | `shambhusmaran-preview1.jpg` | 800 x 1100 px | Close-up shot of Budhabhushanam or battle chronicles page |
-| **Combo Pack Showcase** | `combo-banner.jpg` | 1200 x 600 px (2:1 ratio) | Both calendars side-by-side or in presentation box |
-| **Payment UPI QR** | `upi-qr.png` | 400 x 400 px | Your business UPI QR code for direct customer payments |
+### How to Add Your Official Logo:
+1. Save your official logo file as **`assets/images/logo.png`** (or `logo.svg` / `logo.jpg`).
+2. The website will automatically detect and display it in its original proportions (`object-fit: contain`) with zero distortion.
+3. No code changes are required.
 
-> **Tip:** In `js/config.js`, you can adjust the image file paths if you choose different names or formats!
+---
+
+## 2. Calendar Photos & Visual Assets
+
+You can replace any placeholder illustration with actual camera photos of the physical calendars:
+
+| File Name | Purpose | Recommended Dimensions |
+|-----------|---------|------------------------|
+| `assets/images/logo.png` | Official Brand Logo | Original proportion (transparent PNG preferred) |
+| `assets/images/shivsmaran-cover.jpg` | Shivsmaran Calendar Cover | 3:4 aspect ratio (approx. 900 x 1200 px) |
+| `assets/images/shivsmaran-preview1.jpg` | Shivsmaran Inner Month Page | 3:4 aspect ratio |
+| `assets/images/shambhusmaran-cover.jpg` | Shambhusmaran Calendar Cover | 3:4 aspect ratio (approx. 900 x 1200 px) |
+| `assets/images/shambhusmaran-preview1.jpg` | Shambhusmaran Inner Month Page | 3:4 aspect ratio |
+| `assets/images/combo-banner.jpg` | Both Calendars / Dual Set | 16:9 or 2:1 aspect ratio |
+| `assets/images/upi-qr.png` | Official Business UPI QR Code | Square (400 x 400 px) |

@@ -362,15 +362,15 @@ const OrderManager = {
     let itemsText = '';
     if (order.shivsmaranQty > 0) itemsText += `• शिवस्मरण दिनदर्शिका: ${order.shivsmaranQty} प्रत\n`;
     if (order.shambhusmaranQty > 0) itemsText += `• शंभूस्मरण दिनदर्शिका: ${order.shambhusmaranQty} प्रत\n`;
-    if (order.comboQty > 0) itemsText += `• शिव-शंभू कॉम्बो संच: ${order.comboQty} संच\n`;
+    if (order.comboQty > 0) itemsText += `• शिव-शंभू स्मरण संच: ${order.comboQty} संच\n`;
 
     const paymentInfo = order.paymentMethod === 'UPI' 
       ? `UPI (व्यवहार/UTR क्र.: ${order.utrNumber})` 
       : order.paymentMethod;
 
-    return `🚩 *मित्र क्रिएशन्स - नवीन दिनदर्शिका ऑर्डर* 🚩\n` +
+    return `🚩 *MITRA CREATIONS - दिनदर्शिका नोंदणी* 🚩\n` +
       `--------------------------------\n` +
-      `*ऑर्डर क्र.:* ${order.orderId}\n` +
+      `*नोंदणी क्र.:* ${order.orderId}\n` +
       `*ग्राहक:* ${order.name}\n` +
       `*मोबाईल:* ${order.phone}\n` +
       `--------------------------------\n` +
@@ -384,7 +384,7 @@ const OrderManager = {
       `${order.city}, ${order.district}, ${order.state} - ${order.pincode}\n` +
       (order.notes ? `*टीप:* ${order.notes}\n` : '') +
       `--------------------------------\n` +
-      `कृपया माझी ऑर्डर कन्फर्म करावी ही नम्र विनंती!`;
+      `कृपया माझी नोंदणी कन्फर्म करावी ही नम्र विनंती!`;
   },
 
   /**
