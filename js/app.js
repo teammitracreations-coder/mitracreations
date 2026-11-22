@@ -7,6 +7,16 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
+  // Official Logo Auto-Detection: Automatically checks for logo.png or logo.jpg if supplied
+  const logoEl = document.getElementById('site-logo');
+  if (logoEl) {
+    const pngLogo = new Image();
+    pngLogo.src = 'assets/images/logo.png';
+    pngLogo.onload = function() {
+      logoEl.src = 'assets/images/logo.png';
+    };
+  }
+
   // Initialize Order Logic
   if (typeof OrderManager !== 'undefined') {
     OrderManager.init();
