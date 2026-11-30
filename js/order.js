@@ -496,6 +496,74 @@ const OrderManager = {
       }
 
       const self = this;
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth <= 768);
+
+      const displayConfig = isMobile ? {
+        blocks: {
+          upi_apps: {
+            name: 'UPI Apps (GPay / PhonePe / Paytm / Any UPI)',
+            instruments: [
+              {
+                method: 'upi',
+                flows: ['intent', 'collect']
+              }
+            ]
+          },
+          other: {
+            name: 'Cards / Netbanking / Wallets',
+            instruments: [
+              {
+                method: 'card'
+              },
+              {
+                method: 'netbanking'
+              },
+              {
+                method: 'wallet'
+              }
+            ]
+          }
+        },
+        sequence: ['block.upi_apps', 'block.other'],
+        preferences: {
+          show_default_blocks: true
+        }
+      } : {
+        blocks: {
+          upi_qr: {
+            name: 'UPI QR Code (Scan & Pay)',
+            instruments: [
+              {
+                method: 'upi',
+                flows: ['qr']
+              }
+            ]
+          },
+          other: {
+            name: 'UPI Apps / Cards / Netbanking',
+            instruments: [
+              {
+                method: 'upi',
+                flows: ['intent', 'collect']
+              },
+              {
+                method: 'card'
+              },
+              {
+                method: 'netbanking'
+              },
+              {
+                method: 'wallet'
+              }
+            ]
+          }
+        },
+        sequence: ['block.upi_qr', 'block.other'],
+        preferences: {
+          show_default_blocks: true
+        }
+      };
+
       const options = {
         key: createData.key_id || createData.keyId || rzpConfig.keyId,
         amount: createData.amount,
@@ -516,41 +584,7 @@ const OrderManager = {
           color: rzpConfig.themeColor || '#681D24'
         },
         config: {
-          display: {
-            blocks: {
-              upi_qr: {
-                name: 'UPI QR Code (Scan & Pay)',
-                instruments: [
-                  {
-                    method: 'upi',
-                    flows: ['qr']
-                  }
-                ]
-              },
-              other: {
-                name: 'UPI Apps / Cards / Netbanking',
-                instruments: [
-                  {
-                    method: 'upi',
-                    flows: ['intent', 'collect']
-                  },
-                  {
-                    method: 'card'
-                  },
-                  {
-                    method: 'netbanking'
-                  },
-                  {
-                    method: 'wallet'
-                  }
-                ]
-              }
-            },
-            sequence: ['block.upi_qr', 'block.other'],
-            preferences: {
-              show_default_blocks: true
-            }
-          }
+          display: displayConfig
         },
         modal: {
           ondismiss: function() {
