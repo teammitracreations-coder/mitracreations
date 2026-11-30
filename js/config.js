@@ -36,9 +36,9 @@ const CONFIG = {
     qrImage: "assets/images/upi-qr.svg",
     razorpay: {
       enabled: true,
-      keyId: "rzp_test_U52gWkaZBBuQ9Y",
-      createOrderEndpoint: "/api/create-order",
-      verifyEndpoint: "/api/verify-payment",
+      keyId: "rzp_live_U6L0ftDm7vUm52",
+      createOrderEndpoint: "https://mitra-creations.netlify.app/api/create-order",
+      verifyEndpoint: "https://mitra-creations.netlify.app/api/verify-payment",
       themeColor: "#681D24"
     }
   },

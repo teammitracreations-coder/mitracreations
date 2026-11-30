@@ -6,6 +6,12 @@
 
 import crypto from "node:crypto";
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS"
+};
+
 function getEnv(name) {
   if (typeof Netlify !== "undefined" && Netlify.env) {
     return Netlify.env.get(name);
@@ -14,16 +20,21 @@ function getEnv(name) {
 }
 
 export default async (req) => {
+  // Handle CORS preflight
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
   // Only allow POST
   if (req.method !== "POST") {
-    return Response.json({ error: "Method not allowed" }, { status: 405 });
+    return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
   }
 
   const keySecret = getEnv("RAZORPAY_KEY_SECRET");
   if (!keySecret) {
     return Response.json(
       { error: "Razorpay secret key not configured on server" },
-      { status: 500 }
+      { status: 500, headers: corsHeaders }
     );
   }
 
@@ -31,7 +42,7 @@ export default async (req) => {
   try {
     body = await req.json();
   } catch {
-    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+    return Response.json({ error: "Invalid JSON body" }, { status: 400, headers: corsHeaders });
   }
 
   const orderId = body.razorpay_order_id || body.order_id;
@@ -44,7 +55,7 @@ export default async (req) => {
         verified: false,
         error: "Missing required fields (order_id, payment_id, signature)"
       },
-      { status: 400 }
+      { status: 400, headers: corsHeaders }
     );
   }
 
@@ -68,7 +79,7 @@ export default async (req) => {
         verified: false,
         error: "Signature mismatch"
       },
-      { status: 400 }
+      { status: 400, headers: corsHeaders }
     );
   }
 
@@ -78,5 +89,5 @@ export default async (req) => {
     message: "Payment verified successfully",
     order_id: orderId,
     payment_id: paymentId
-  });
+  }, { headers: corsHeaders });
 };
