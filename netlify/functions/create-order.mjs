@@ -16,6 +16,12 @@ const COUPONS = {
   SHAMBHU15: { type: "percentage", value: 15 }
 };
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS"
+};
+
 function getEnv(name) {
   if (typeof Netlify !== "undefined" && Netlify.env) {
     return Netlify.env.get(name);
@@ -24,9 +30,14 @@ function getEnv(name) {
 }
 
 export default async (req) => {
+  // Handle CORS preflight
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+
   // Only allow POST
   if (req.method !== "POST") {
-    return Response.json({ error: "Method not allowed" }, { status: 405 });
+    return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
   }
 
   const keyId = getEnv("RAZORPAY_KEY_ID");
@@ -35,7 +46,7 @@ export default async (req) => {
   if (!keyId || !keySecret) {
     return Response.json(
       { error: "Razorpay credentials not configured on server", code: "MISSING_KEYS" },
-      { status: 401 }
+      { status: 401, headers: corsHeaders }
     );
   }
 
@@ -43,7 +54,7 @@ export default async (req) => {
   try {
     body = await req.json();
   } catch {
-    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+    return Response.json({ error: "Invalid JSON body" }, { status: 400, headers: corsHeaders });
   }
 
   let amountInPaise = parseInt(body.amount, 10);
@@ -71,7 +82,7 @@ export default async (req) => {
   if (amountInPaise < 100) {
     return Response.json(
       { error: "Amount must be at least 100 paise (₹1)" },
-      { status: 400 }
+      { status: 400, headers: corsHeaders }
     );
   }
 
@@ -106,7 +117,7 @@ export default async (req) => {
           error: rzpData?.error?.description || "Razorpay order creation failed",
           details: rzpData?.error
         },
-        { status: 500 }
+        { status: 500, headers: corsHeaders }
       );
     }
 
@@ -115,11 +126,11 @@ export default async (req) => {
       amount: rzpData.amount,
       currency: rzpData.currency,
       key_id: keyId
-    });
+    }, { headers: corsHeaders });
   } catch (err) {
     return Response.json(
       { error: "Failed to connect to Razorpay", details: err.message },
-      { status: 500 }
+      { status: 500, headers: corsHeaders }
     );
   }
 };
