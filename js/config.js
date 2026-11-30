@@ -20,9 +20,11 @@ const CONFIG = {
     introShort: "मित्र क्रिएशन्सच्या माध्यमातून मराठी इतिहास, संस्कृती आणि स्वराज्याचा गौरव नव्या पिढीपर्यंत पोहोचवण्याचा आमचा एक छोटासा प्रयत्न.",
     introAlternative: "इतिहास केवळ वाचण्याची गोष्ट नाही, तर तो जगण्याची आणि पुढील पिढीपर्यंत पोहोचवण्याची प्रेरणा आहे. याच विचारातून मित्र क्रिएशन्सचा हा छोटासा उपक्रम.",
 
-    phone: "+91 98765 43210",
-    phoneClean: "919876543210",
-    email: "mitracreations.official@gmail.com",
+    phone: "+91 78230 88724",
+    phoneClean: "917823088724",
+    email: "team.mitra.creations@gmail.com",
+    instagram: "mitra_creations_26",
+    instagramUrl: "https://www.instagram.com/mitra_creations_26/",
     location: "Maharashtra, India"
   },
 
