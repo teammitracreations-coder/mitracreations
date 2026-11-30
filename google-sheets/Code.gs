@@ -31,6 +31,127 @@
 // Target sheet name inside your workbook (will be created automatically if not present)
 var SHEET_NAME = "Orders";
 
+var RZP_PRODUCTS = {
+  shivsmaran: { price: 249 },
+  shambhusmaran: { price: 249 }
+};
+
+var RZP_COUPONS = {
+  SWARAJYA10: { type: "percentage", value: 10 },
+  MITRA50: { type: "flat", value: 50, minSubtotal: 249 },
+  SHAMBHU15: { type: "percentage", value: 15 }
+};
+
+function jsonResponse(payload) {
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Create a Razorpay Order using Script Properties:
+ * RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET
+ */
+function handleCreateRazorpayOrder(data) {
+  var props = PropertiesService.getScriptProperties();
+  var keyId = props.getProperty("rzp_test_U4X7rOztCyKwmt");
+  var keySecret = props.getProperty("NN4qux0LpkhG5lkD9aMY9TsK");
+
+  if (!keyId || !keySecret) {
+    return jsonResponse({
+      status: "error",
+      code: "MISSING_KEYS",
+      error: "RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET not set in Apps Script Properties."
+    });
+  }
+
+  var shivQty = Math.max(0, parseInt(data.shivsmaranQty, 10) || 0);
+  var shambhuQty = Math.max(0, parseInt(data.shambhusmaranQty, 10) || 0);
+  if (shivQty + shambhuQty <= 0) {
+    return jsonResponse({ status: "error", error: "At least 1 item is required." });
+  }
+
+  var subtotal = (shivQty * RZP_PRODUCTS.shivsmaran.price) + (shambhuQty * RZP_PRODUCTS.shambhusmaran.price);
+  var couponCode = String(data.couponCode || "").trim().toUpperCase();
+  var discount = 0;
+  var coupon = couponCode ? RZP_COUPONS[couponCode] : null;
+  if (coupon && (!coupon.minSubtotal || subtotal >= coupon.minSubtotal)) {
+    discount = coupon.type === "percentage"
+      ? Math.round((subtotal * coupon.value) / 100)
+      : Math.min(subtotal, coupon.value);
+  }
+
+  var totalAmountInr = Math.max(1, subtotal - discount);
+  var amountInPaise = totalAmountInr * 100;
+  var receipt = String(data.receipt || ("MC-" + Date.now())).slice(0, 40);
+
+  var authHeader = "Basic " + Utilities.base64Encode(keyId + ":" + keySecret);
+  var response = UrlFetchApp.fetch("https://api.razorpay.com/v1/orders", {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: authHeader },
+    payload: JSON.stringify({
+      amount: amountInPaise,
+      currency: "INR",
+      receipt: receipt,
+      notes: {
+        shivsmaranQty: String(shivQty),
+        shambhusmaranQty: String(shambhuQty),
+        couponCode: coupon ? couponCode : "None"
+      }
+    }),
+    muteHttpExceptions: true
+  });
+
+  var respCode = response.getResponseCode();
+  var rzpData = JSON.parse(response.getContentText() || "{}");
+  if (respCode < 200 || respCode >= 300 || !rzpData.id) {
+    return jsonResponse({
+      status: "error",
+      error: (rzpData.error && rzpData.error.description) || "Failed to create Razorpay order."
+    });
+  }
+
+  return jsonResponse({
+    status: "success",
+    orderId: rzpData.id,
+    amount: rzpData.amount,
+    currency: rzpData.currency,
+    keyId: keyId
+  });
+}
+
+/**
+ * Verify Razorpay payment signature (HMAC-SHA256)
+ */
+function handleVerifyRazorpayPayment(data) {
+  var props = PropertiesService.getScriptProperties();
+  var keySecret = props.getProperty("RAZORPAY_KEY_SECRET");
+  if (!keySecret) {
+    return jsonResponse({ verified: false, code: "MISSING_KEYS", error: "RAZORPAY_KEY_SECRET not configured." });
+  }
+
+  var orderId = data.razorpay_order_id;
+  var paymentId = data.razorpay_payment_id;
+  var signature = data.razorpay_signature;
+  if (!orderId || !paymentId || !signature) {
+    return jsonResponse({ verified: false, error: "Missing Razorpay verification parameters." });
+  }
+
+  var rawBytes = Utilities.computeHmacSha256Signature(orderId + "|" + paymentId, keySecret);
+  var expectedHex = rawBytes.map(function(b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? "0" + v : v;
+  }).join("");
+
+  var verified = expectedHex === String(signature).toLowerCase();
+  return jsonResponse({
+    verified: verified,
+    orderId: orderId,
+    paymentId: paymentId
+  });
+}
+
 /**
  * Handle incoming POST requests from the website order form
  */
@@ -40,6 +161,22 @@ function doPost(e) {
   lock.tryLock(30000);
 
   try {
+    // Parse the incoming order/action data first
+    var rawData = (e && e.postData && e.postData.contents) ? e.postData.contents : "";
+    var data = {};
+    try {
+      data = JSON.parse(rawData);
+    } catch (parseErr) {
+      data = (e && e.parameter) ? e.parameter : {};
+    }
+
+    if (data.action === "create_razorpay_order") {
+      return handleCreateRazorpayOrder(data);
+    }
+    if (data.action === "verify_razorpay_payment") {
+      return handleVerifyRazorpayPayment(data);
+    }
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName(SHEET_NAME);
 
@@ -51,16 +188,6 @@ function doPost(e) {
       setupHeaders(sheet);
     }
 
-    // Parse the incoming order data
-    var rawData = e.postData.contents;
-    var data = {};
-    try {
-      data = JSON.parse(rawData);
-    } catch (parseErr) {
-      // In case data arrived as URL-encoded parameters
-      data = e.parameter;
-    }
-
     // Format Indian Standard Time (IST)
     var now = new Date();
     var istTimestamp = Utilities.formatDate(now, "Asia/Kolkata", "dd-MMM-yyyy hh:mm:ss a");
@@ -69,26 +196,30 @@ function doPost(e) {
     var orderId = data.orderId || ("MC-" + Utilities.formatDate(now, "Asia/Kolkata", "yyMMdd") + "-" + Math.floor(1000 + Math.random() * 9000));
     var customerName = data.name || "";
     var phone = data.phone ? ("'" + data.phone) : ""; // Lead with apostrophe to preserve leading zeros in Excel/Sheets
+    var whatsapp = data.whatsapp ? ("'" + data.whatsapp) : phone;
+    var instagram = data.instagram || "";
     var email = data.email || "";
     var flatStreet = data.address || "";
-    var landmark = data.landmark || "";
     var city = data.city || "";
-    var district = data.district || "";
     var state = data.state || "Maharashtra";
     var pincode = data.pincode ? ("'" + data.pincode) : "";
+    var deliveryPreference = data.deliveryPreference || "Courier";
     
     // Product quantities
     var shivsmaranQty = Number(data.shivsmaranQty) || 0;
     var shambhusmaranQty = Number(data.shambhusmaranQty) || 0;
-    var comboQty = Number(data.comboQty) || 0;
-    var totalItems = (shivsmaranQty + shambhusmaranQty + (comboQty * 2));
+    var totalItems = Number(data.totalItems) || (shivsmaranQty + shambhusmaranQty);
     
-    // Financials
+    // Financials & Discounts
+    var subtotal = Number(data.subtotal) || 0;
+    var appliedCoupon = data.appliedCoupon || "None";
+    var discountAmount = Number(data.discountAmount) || 0;
+    var shippingStatus = data.shippingStatus || "पडताळणीनंतर निश्चित होईल";
     var totalAmount = Number(data.totalAmount) || 0;
-    var paymentMethod = data.paymentMethod || "UPI";
-    var utrNumber = data.utrNumber || data.transactionId || "N/A";
+    var paymentStatus = data.paymentStatus || "Not Paid Yet";
+    var utrNumber = data.utrNumber || "N/A";
     var notes = data.notes || "";
-    var orderStatus = data.status || "नवीन ऑर्डर (New)";
+    var orderStatus = data.orderStatus || "नवीन ऑर्डर (New)";
 
     // Append the row
     var newRow = [
@@ -96,19 +227,23 @@ function doPost(e) {
       istTimestamp,
       customerName,
       phone,
+      whatsapp,
+      instagram,
       email,
       flatStreet,
-      landmark,
       city,
-      district,
       state,
       pincode,
+      deliveryPreference,
       shivsmaranQty,
       shambhusmaranQty,
-      comboQty,
       totalItems,
+      subtotal,
+      appliedCoupon,
+      discountAmount,
+      shippingStatus,
       totalAmount,
-      paymentMethod,
+      paymentStatus,
       utrNumber,
       notes,
       orderStatus
@@ -121,8 +256,10 @@ function doPost(e) {
     var rowRange = sheet.getRange(lastRowIndex, 1, 1, newRow.length);
     rowRange.setVerticalAlignment("middle");
     
-    // Format currency column (Total Amount)
+    // Format currency columns
     sheet.getRange(lastRowIndex, 16).setNumberFormat("₹#,##0.00");
+    sheet.getRange(lastRowIndex, 18).setNumberFormat("₹#,##0.00");
+    sheet.getRange(lastRowIndex, 20).setNumberFormat("₹#,##0.00");
 
     // Return JSON response to the website
     return ContentService
@@ -171,22 +308,26 @@ function setupHeaders(sheet) {
     "ऑर्डर क्रमांक (Order ID)",
     "तारीख व वेळ (Timestamp IST)",
     "ग्राहकाचे नाव (Customer Name)",
-    "मोबाईल / व्हॉट्सअ‍ॅप (Phone)",
+    "मोबाईल (Phone)",
+    "व्हॉट्सअ‍ॅप (WhatsApp)",
+    "इन्स्टाग्राम (Instagram)",
     "ईमेल (Email)",
     "पत्ता (Delivery Address)",
-    "लँडमार्क (Landmark)",
     "गाव / शहर (City)",
-    "जिल्हा (District)",
     "राज्य (State)",
     "पिनकोड (Pincode)",
+    "डिलिव्हरी पद्धत (Delivery Method)",
     "शिवस्मरण नग (Shivsmaran Qty)",
     "शंभूस्मरण नग (Shambhusmaran Qty)",
-    "कॉम्बो संच नग (Combo Qty)",
     "एकूण दिनदर्शिका (Total Items)",
-    "एकूण रक्कम (Total Amount)",
-    "पेमेंट प्रकार (Payment Method)",
+    "मूळ मूल्य (Subtotal)",
+    "कूपन कोड (Coupon Code)",
+    "सवलत (Discount)",
+    "डिलिव्हरी शुल्क (Shipping)",
+    "एकूण देय रक्कम (Grand Total)",
+    "पेमेंट स्थिती (Payment Status)",
     "UTR / व्यवहार क्रमांक (Transaction ID)",
-    "टीप / संदेश (Customer Notes)",
+    "विशेष सूचना (Customer Notes)",
     "ऑर्डर स्थिती (Status)"
   ];
 
