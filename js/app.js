@@ -7,16 +7,6 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
-  // Official Logo Auto-Detection: Automatically checks for logo.png or logo.jpg if supplied
-  const logoEl = document.getElementById('site-logo');
-  if (logoEl) {
-    const pngLogo = new Image();
-    pngLogo.src = 'assets/images/logo.png';
-    pngLogo.onload = function() {
-      logoEl.src = 'assets/images/logo.png';
-    };
-  }
-
   // Initialize Order Logic
   if (typeof OrderManager !== 'undefined') {
     OrderManager.init();
@@ -71,6 +61,25 @@ document.addEventListener('DOMContentLoaded', function() {
     lightboxModal.classList.add('active');
   };
 
+  // Swap product card main image when clicking thumbnail
+  window.swapProductImage = function(productId, imgSrc, title, subtitle, thumbEl) {
+    const mainImg = document.getElementById(productId + '-main-img');
+    if (mainImg) {
+      mainImg.src = imgSrc;
+      const parentWrap = mainImg.closest('.product-image-wrap');
+      if (parentWrap) {
+        parentWrap.onclick = function() {
+          openLightbox(imgSrc, title, subtitle);
+        };
+      }
+    }
+    // Update active thumb styling
+    if (thumbEl && thumbEl.parentElement) {
+      thumbEl.parentElement.querySelectorAll('.product-thumb-item').forEach(el => el.classList.remove('active'));
+      thumbEl.classList.add('active');
+    }
+  };
+
   // Close modals when clicking close button or background overlay
   document.querySelectorAll('.modal-overlay').forEach(modal => {
     modal.addEventListener('click', function(e) {
@@ -79,6 +88,16 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
   });
+
+  // Privacy Policy Modal Handler
+  const openPrivacyBtn = document.getElementById('open-privacy-policy');
+  const privacyModal = document.getElementById('privacy-policy-modal');
+  if (openPrivacyBtn && privacyModal) {
+    openPrivacyBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      privacyModal.classList.add('active');
+    });
+  }
 
   // 4. FAQ Accordion
   const faqItems = document.querySelectorAll('.faq-item');
