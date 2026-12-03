@@ -76,18 +76,6 @@ const OrderManager = {
       self.updatePaymentUI(checkedPayment.value);
     }
 
-    // WhatsApp same checkbox
-    const whatsappSame = document.getElementById('whatsapp-same');
-    const whatsappInput = document.getElementById('cust-whatsapp');
-    if (whatsappSame && whatsappInput) {
-      whatsappSame.addEventListener('change', function() {
-        whatsappInput.disabled = this.checked;
-        if (this.checked) whatsappInput.value = '';
-      });
-      // Initial state
-      whatsappInput.disabled = whatsappSame.checked;
-    }
-
     // Quick order buttons from product cards
     const addShivBtn = document.getElementById('btn-order-shivsmaran');
     if (addShivBtn) {
@@ -324,9 +312,6 @@ const OrderManager = {
       // Collect fields
       const name = document.getElementById('cust-name').value.trim();
       const phone = document.getElementById('cust-phone').value.trim();
-      const whatsappSame = document.getElementById('whatsapp-same');
-      const whatsappInput = document.getElementById('cust-whatsapp');
-      const whatsapp = (whatsappSame && whatsappSame.checked) ? phone : (whatsappInput ? whatsappInput.value.trim() : '');
       const instagram = document.getElementById('cust-instagram') ? document.getElementById('cust-instagram').value.trim() : '';
       const email = document.getElementById('cust-email') ? document.getElementById('cust-email').value.trim() : '';
       const address = document.getElementById('cust-address').value.trim();
@@ -344,7 +329,7 @@ const OrderManager = {
       // Validate Phone
       const cleanPhone = phone.replace(/[^0-9]/g, '');
       if (cleanPhone.length < 10) {
-        alert('कृपया वैध १० अंकी मोबाईल नंबर प्रविष्ट करा.');
+        alert('कृपया वैध १० अंकी मोबाईल / व्हॉट्सअ‍ॅप नंबर प्रविष्ट करा.');
         document.getElementById('cust-phone').focus();
         return;
       }
@@ -371,7 +356,7 @@ const OrderManager = {
         timestamp: new Date().toISOString(),
         name: name,
         phone: cleanPhone,
-        whatsapp: whatsapp,
+        whatsapp: cleanPhone,
         instagram: instagram,
         email: email,
         address: address,
@@ -444,11 +429,6 @@ const OrderManager = {
 
     form.reset();
     this.setSelection(0, 0);
-
-    const whatsappSameEl = document.getElementById('whatsapp-same');
-    if (whatsappSameEl) whatsappSameEl.checked = true;
-    const whatsappEl = document.getElementById('cust-whatsapp');
-    if (whatsappEl) whatsappEl.disabled = true;
 
     const checkedPayment = document.querySelector('input[name="payment_status"]:checked');
     if (checkedPayment) {
