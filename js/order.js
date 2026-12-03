@@ -427,6 +427,9 @@ const OrderManager = {
     this.state.lastSubmittedOrder = orderData;
     this.showSuccessModal(orderData);
     this.sendWhatsAppInvoice(orderData);
+    if (orderData.paymentStatus === 'Paid — Razorpay Verified') {
+      this.sendPaymentSms(orderData);
+    }
 
     form.reset();
     this.setSelection(0, 0);
@@ -670,6 +673,24 @@ const OrderManager = {
           ? `📧 PDF इन्व्हॉइस आपल्या ईमेलवर (${orderData.email}) पाठवला आहे! खालील बटनावरूनही PDF डाउनलोड करू शकता.`
           : '📄 इन्व्हॉइस तयार आहे! खालील बटनावरून PDF डाउनलोड करा किंवा WhatsApp वर शेअर करा.';
       }
+    }
+  },
+
+  sendPaymentSms: async function(orderData) {
+    const endpoint = (CONFIG.invoice && CONFIG.invoice.smsEndpoint) || '/api/send-sms';
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order: orderData })
+      });
+      const result = await resp.json().catch(() => ({}));
+      const statusEl = document.getElementById('success-whatsapp-status');
+      if (result.sent && statusEl) {
+        statusEl.textContent += ` 📩 पेमेंट पुष्टी SMS (+91 ${orderData.phone}) पाठवला आहे.`;
+      }
+    } catch (err) {
+      console.warn('Payment SMS dispatch note:', err);
     }
   },
 
