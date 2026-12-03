@@ -30,6 +30,10 @@
 
 // Target sheet name inside your workbook (will be created automatically if not present)
 var SHEET_NAME = "Orders";
+var OWNER_EMAIL = "team.mitra.creations@gmail.com";
+var BRAND_NAME = "Mitra Creations";
+var BRAND_PHONE = "+91 78230 88724";
+var BRAND_WEBSITE = "https://www.mitracreations.com";
 
 var RZP_PRODUCTS = {
   shivsmaran: { price: 249 },
@@ -261,13 +265,41 @@ function doPost(e) {
     sheet.getRange(lastRowIndex, 18).setNumberFormat("₹#,##0.00");
     sheet.getRange(lastRowIndex, 20).setNumberFormat("₹#,##0.00");
 
+    // Send PDF Invoice emails to owner and customer (non-blocking)
+    var emailResult = { sentToOwner: false, sentToCustomer: false };
+    if (totalItems > 0) {
+      emailResult = sendInvoiceEmails_({
+        orderId: orderId,
+        istTimestamp: istTimestamp,
+        name: customerName,
+        phone: String(data.phone || ""),
+        email: String(email || "").trim(),
+        address: flatStreet,
+        city: city,
+        state: state,
+        pincode: String(data.pincode || ""),
+        deliveryPreference: deliveryPreference,
+        shivsmaranQty: shivsmaranQty,
+        shambhusmaranQty: shambhusmaranQty,
+        subtotal: subtotal,
+        appliedCoupon: appliedCoupon,
+        discountAmount: discountAmount,
+        shippingStatus: shippingStatus,
+        totalAmount: totalAmount,
+        paymentStatus: paymentStatus,
+        utrNumber: utrNumber,
+        notes: notes
+      });
+    }
+
     // Return JSON response to the website
     return ContentService
       .createTextOutput(JSON.stringify({
         status: "success",
         message: "Order placed and recorded successfully in Google Sheets!",
         orderId: orderId,
-        timestamp: istTimestamp
+        timestamp: istTimestamp,
+        emailResult: emailResult
       }))
       .setMimeType(ContentService.MimeType.JSON);
 
@@ -350,4 +382,188 @@ function setupHeaders(sheet) {
   for (var i = 1; i <= headers.length; i++) {
     sheet.autoResizeColumn(i);
   }
+}
+
+function escapeInvoiceHtml_(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function buildInvoiceHtml_(inv) {
+  var esc = escapeInvoiceHtml_;
+  var rowsHtml = "";
+
+  if (inv.shivsmaranQty > 0) {
+    var shivTotal = inv.shivsmaranQty * RZP_PRODUCTS.shivsmaran.price;
+    rowsHtml +=
+      "<tr>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shivsmaran Wall Calendar (2026-2027)</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:center;'>" + inv.shivsmaranQty + "</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right;'>Rs. " + RZP_PRODUCTS.shivsmaran.price + "</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right; font-weight:bold;'>Rs. " + shivTotal + "</td>" +
+      "</tr>";
+  }
+
+  if (inv.shambhusmaranQty > 0) {
+    var shambhuTotal = inv.shambhusmaranQty * RZP_PRODUCTS.shambhusmaran.price;
+    rowsHtml +=
+      "<tr>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shambhusmaran Wall Calendar (2026-2027)</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:center;'>" + inv.shambhusmaranQty + "</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right;'>Rs. " + RZP_PRODUCTS.shambhusmaran.price + "</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right; font-weight:bold;'>Rs. " + shambhuTotal + "</td>" +
+      "</tr>";
+  }
+
+  var discountRowHtml = "";
+  if (inv.discountAmount > 0) {
+    discountRowHtml =
+      "<tr>" +
+        "<td colspan='3' style='padding:9px 12px; text-align:right; color:#15803d; border-bottom:1px solid #eee;'>Coupon Discount (" + esc(inv.appliedCoupon) + ")</td>" +
+        "<td style='padding:9px 12px; text-align:right; color:#15803d; border-bottom:1px solid #eee;'>- Rs. " + inv.discountAmount + "</td>" +
+      "</tr>";
+  }
+
+  return "<!DOCTYPE html>" +
+    "<html><head><meta charset='UTF-8'></head>" +
+    "<body style='font-family:Arial, Helvetica, sans-serif; color:#2b1b17; margin:0; padding:24px;'>" +
+      "<div style='border:2px solid #c59b27; border-radius:8px; padding:24px;'>" +
+        "<table style='width:100%; border-collapse:collapse; border-bottom:2px solid #580808; margin-bottom:18px;'>" +
+          "<tr>" +
+            "<td style='padding-bottom:14px; vertical-align:top;'>" +
+              "<div style='font-size:22px; font-weight:bold; color:#580808;'>" + esc(BRAND_NAME) + "</div>" +
+              "<div style='font-size:12px; color:#555; margin-top:4px;'>" + esc(BRAND_PHONE) + " | " + esc(OWNER_EMAIL) + "</div>" +
+              "<div style='font-size:12px; color:#555;'>" + esc(BRAND_WEBSITE) + "</div>" +
+            "</td>" +
+            "<td style='padding-bottom:14px; text-align:right; vertical-align:top;'>" +
+              "<div style='font-size:18px; font-weight:bold; color:#580808;'>ORDER INVOICE</div>" +
+              "<div style='font-size:12px; margin-top:4px;'><strong>Invoice No:</strong> " + esc(inv.orderId) + "</div>" +
+              "<div style='font-size:12px;'><strong>Date:</strong> " + esc(inv.istTimestamp) + " IST</div>" +
+            "</td>" +
+          "</tr>" +
+        "</table>" +
+
+        "<table style='width:100%; border-collapse:collapse; margin-bottom:18px;'>" +
+          "<tr>" +
+            "<td style='width:50%; padding:12px; background:#fcf9f2; border:1px solid #eadcc2; vertical-align:top; font-size:12px; line-height:1.5;'>" +
+              "<div style='font-weight:bold; color:#8b5e18; text-transform:uppercase; margin-bottom:6px;'>Customer &amp; Shipping</div>" +
+              "<div><strong>" + esc(inv.name) + "</strong></div>" +
+              "<div>Mobile / WhatsApp: +91 " + esc(inv.phone) + "</div>" +
+              (inv.email ? "<div>Email: " + esc(inv.email) + "</div>" : "") +
+              "<div>" + esc(inv.address) + "</div>" +
+              "<div>" + esc(inv.city) + ", " + esc(inv.state) + " - " + esc(inv.pincode) + "</div>" +
+            "</td>" +
+            "<td style='width:50%; padding:12px; background:#fcf9f2; border:1px solid #eadcc2; vertical-align:top; font-size:12px; line-height:1.5;'>" +
+              "<div style='font-weight:bold; color:#8b5e18; text-transform:uppercase; margin-bottom:6px;'>Payment Details</div>" +
+              "<div><strong>Status:</strong> " + esc(inv.paymentStatus) + "</div>" +
+              (inv.utrNumber && inv.utrNumber !== "N/A" ? "<div><strong>Transaction / Ref ID:</strong> " + esc(inv.utrNumber) + "</div>" : "") +
+              "<div><strong>Delivery Method:</strong> " + esc(inv.deliveryPreference || "Courier") + "</div>" +
+              "<div><strong>Courier Fee:</strong> To be confirmed by team</div>" +
+            "</td>" +
+          "</tr>" +
+        "</table>" +
+
+        "<table style='width:100%; border-collapse:collapse; font-size:13px; margin-bottom:16px;'>" +
+          "<thead>" +
+            "<tr style='background:#580808; color:#ffffff;'>" +
+              "<th style='padding:10px 12px; text-align:left;'>Item Description</th>" +
+              "<th style='padding:10px 12px; text-align:center;'>Qty</th>" +
+              "<th style='padding:10px 12px; text-align:right;'>Price</th>" +
+              "<th style='padding:10px 12px; text-align:right;'>Amount</th>" +
+            "</tr>" +
+          "</thead>" +
+          "<tbody>" +
+            rowsHtml +
+            "<tr>" +
+              "<td colspan='3' style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>Subtotal</td>" +
+              "<td style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>Rs. " + inv.subtotal + "</td>" +
+            "</tr>" +
+            discountRowHtml +
+            "<tr style='background:#fcf9f2;'>" +
+              "<td colspan='3' style='padding:11px 12px; text-align:right; font-weight:bold; font-size:15px; color:#580808; border-top:2px solid #580808;'>Total Calendar Amount</td>" +
+              "<td style='padding:11px 12px; text-align:right; font-weight:bold; font-size:15px; color:#580808; border-top:2px solid #580808;'>Rs. " + inv.totalAmount + "</td>" +
+            "</tr>" +
+          "</tbody>" +
+        "</table>" +
+
+        "<div style='font-size:11px; color:#555; background:#fcf9f2; border-left:3px solid #c59b27; padding:10px 12px;'>" +
+          "<strong>Shipping Note:</strong> Shipping charges may vary depending on delivery location and order quantity. Our team will confirm courier charges before final dispatch." +
+          (inv.notes ? "<br><br><strong>Customer Note:</strong> " + esc(inv.notes) : "") +
+        "</div>" +
+
+        "<div style='margin-top:18px; text-align:center; font-size:11px; color:#777; border-top:1px dashed #ccc; padding-top:10px;'>" +
+          "Thank you for ordering from Mitra Creations! Contact: " + esc(BRAND_PHONE) + " | " + esc(OWNER_EMAIL) +
+        "</div>" +
+      "</div>" +
+    "</body></html>";
+}
+
+function sendInvoiceEmails_(inv) {
+  var result = { sentToOwner: false, sentToCustomer: false };
+
+  try {
+    if (MailApp.getRemainingDailyQuota() <= 0) {
+      Logger.log("MailApp daily quota exhausted.");
+      result.reason = "QUOTA_EXCEEDED";
+      return result;
+    }
+
+    var invoiceHtml = buildInvoiceHtml_(inv);
+    var pdfBlob = Utilities.newBlob(invoiceHtml, "text/html", "Invoice-" + inv.orderId + ".html")
+      .getAs("application/pdf")
+      .setName("Mitra-Creations-Invoice-" + inv.orderId + ".pdf");
+
+    var plainSummary =
+      "Mitra Creations — Order Invoice (" + inv.orderId + ")\n" +
+      "Customer: " + inv.name + "\n" +
+      "Mobile / WhatsApp: +91 " + inv.phone + "\n" +
+      "Total Calendar Amount: Rs. " + inv.totalAmount + " (+ courier charges TBD)\n" +
+      "Payment Status: " + inv.paymentStatus + "\n" +
+      (inv.utrNumber && inv.utrNumber !== "N/A" ? "Transaction / Ref ID: " + inv.utrNumber + "\n" : "") +
+      "Delivery Address: " + inv.address + ", " + inv.city + ", " + inv.state + " - " + inv.pincode + "\n\n" +
+      "Please find the PDF invoice attached.";
+
+    // 1. Send copy to Mitra Creations owner email
+    MailApp.sendEmail({
+      to: OWNER_EMAIL,
+      subject: "New Order Invoice " + inv.orderId + " — " + inv.name + " (Rs. " + inv.totalAmount + ")",
+      body: plainSummary,
+      htmlBody: invoiceHtml,
+      attachments: [pdfBlob],
+      name: "Mitra Creations Orders"
+    });
+    result.sentToOwner = true;
+
+    // 2. Send copy to customer email if valid and different from owner
+    var isValidCustomerEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inv.email);
+    if (isValidCustomerEmail) {
+      if (inv.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
+        result.sentToCustomer = true;
+      } else if (MailApp.getRemainingDailyQuota() > 0) {
+        MailApp.sendEmail({
+          to: inv.email,
+          replyTo: OWNER_EMAIL,
+          subject: "Your Mitra Creations Order Invoice — " + inv.orderId,
+          body:
+            "Namaskar " + inv.name + ",\n\n" +
+            "Thank you for ordering from Mitra Creations!\n" +
+            "Your order (" + inv.orderId + ") has been recorded. Please find your PDF invoice attached.\n\n" +
+            plainSummary,
+          htmlBody: invoiceHtml,
+          attachments: [pdfBlob],
+          name: "Mitra Creations"
+        });
+        result.sentToCustomer = true;
+      }
+    }
+  } catch (mailErr) {
+    Logger.log("Invoice email error: " + mailErr.toString());
+    result.error = mailErr.toString();
+  }
+
+  return result;
 }

@@ -342,9 +342,9 @@ const OrderManager = {
         return;
       }
 
-      // Validate email if provided
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        alert('कृपया योग्य ईमेल आयडी प्रविष्ट करा.');
+      // Validate email (required for PDF invoice delivery)
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert('कृपया वैध ईमेल आयडी प्रविष्ट करा (PDF इन्व्हॉइस पाठवण्यासाठी आवश्यक).');
         document.getElementById('cust-email').focus();
         return;
       }
@@ -655,16 +655,20 @@ const OrderManager = {
       if (!statusEl) return;
 
       if (result.sentToCustomer && result.sentToBusiness) {
-        statusEl.textContent = `✅ WhatsApp इन्व्हॉइस आपल्या नंबरवर (+91 ${orderData.phone}) आणि मित्र क्रिएशन्सकडे पाठवला आहे.`;
+        statusEl.textContent = `✅ इन्व्हॉइस WhatsApp (+91 ${orderData.phone}) व ईमेल (${orderData.email}) वर पाठवला आहे.`;
       } else if (result.sentToCustomer || result.sentToBusiness) {
-        statusEl.textContent = '✅ WhatsApp इन्व्हॉइस पाठवला आहे.';
+        statusEl.textContent = `✅ इन्व्हॉइस पाठवला आहे (ईमेल: ${orderData.email}).`;
+      } else if (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && orderData.email) {
+        statusEl.textContent = `📧 PDF इन्व्हॉइस आपल्या ईमेलवर (${orderData.email}) पाठवला आहे! खालील बटनावरूनही PDF डाउनलोड करू शकता.`;
       } else {
         statusEl.textContent = '📄 इन्व्हॉइस तयार आहे! खालील बटनावरून PDF डाउनलोड करा किंवा WhatsApp वर शेअर करा.';
       }
     } catch (err) {
       console.warn('WhatsApp invoice dispatch note:', err);
       if (statusEl) {
-        statusEl.textContent = '📄 इन्व्हॉइस तयार आहे! खालील बटनावरून PDF डाउनलोड करा किंवा WhatsApp वर शेअर करा.';
+        statusEl.textContent = (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && orderData.email)
+          ? `📧 PDF इन्व्हॉइस आपल्या ईमेलवर (${orderData.email}) पाठवला आहे! खालील बटनावरूनही PDF डाउनलोड करू शकता.`
+          : '📄 इन्व्हॉइस तयार आहे! खालील बटनावरून PDF डाउनलोड करा किंवा WhatsApp वर शेअर करा.';
       }
     }
   },
