@@ -321,12 +321,24 @@ function doPost(e) {
  */
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var mailAuthorized = false;
+  var mailQuotaRemaining = null;
+  try {
+    mailQuotaRemaining = MailApp.getRemainingDailyQuota();
+    mailAuthorized = true;
+  } catch (err) {
+    mailAuthorized = false;
+  }
+
   return ContentService
     .createTextOutput(JSON.stringify({
       status: "connected",
+      version: "2026-12-04-pdf-email",
       message: "Mitra Creations Google Sheets Order Webhook is LIVE and ready!",
       spreadsheetName: ss.getName(),
       sheetName: SHEET_NAME,
+      mailAuthorized: mailAuthorized,
+      mailQuotaRemaining: mailQuotaRemaining,
       timestamp: Utilities.formatDate(new Date(), "Asia/Kolkata", "dd-MMM-yyyy hh:mm:ss a")
     }))
     .setMimeType(ContentService.MimeType.JSON);
