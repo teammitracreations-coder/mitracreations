@@ -11,6 +11,7 @@ const DEFAULT_BUSINESS_WHATSAPP = "917823088724";
 const DEFAULT_TEMPLATE_NAME = "mitra_order_invoice";
 const DEFAULT_TEMPLATE_LANG = "en";
 const DEFAULT_API_VERSION = "v23.0";
+const FAST2SMS_WHATSAPP_ENDPOINT = "https://www.fast2sms.com/dev/whatsapp-bulk";
 
 /**
  * Normalizes an Indian mobile number to WhatsApp digits without '+' (e.g., 919876543210).
@@ -123,6 +124,66 @@ async function sendToRecipient({ endpoint, token, payload }) {
   };
 }
 
+async function sendViaFast2SmsWhatsApp({
+  apiKey,
+  phoneNumberId,
+  templateId,
+  order,
+  totals,
+  customerPhone,
+  businessPhone
+}) {
+  const to10 = (digits) => (digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits);
+  const locationSummary = [order.city, order.pincode].filter(Boolean).join(" - ") || "India";
+  const vars = [
+    String(order.name || "Customer").replace(/\|/g, " ").slice(0, 100),
+    String(order.orderId || "").slice(0, 60),
+    buildItemsSummary(totals).replace(/\|/g, " ").slice(0, 200),
+    `Rs.${totals.totalAmount}`,
+    String(order.paymentStatus || "Recorded").replace(/\|/g, " ").slice(0, 80),
+    locationSummary.replace(/\|/g, " ").slice(0, 120)
+  ].join("|");
+
+  const targets = [{ role: "customer", numbers: to10(customerPhone) }];
+  if (businessPhone && businessPhone !== customerPhone) {
+    targets.push({ role: "business", numbers: to10(businessPhone) });
+  }
+
+  const resp = await fetch(FAST2SMS_WHATSAPP_ENDPOINT, {
+    method: "POST",
+    headers: {
+      Authorization: apiKey,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({
+      route: "v3",
+      phone_number_id: String(phoneNumberId),
+      requests: targets.map(({ numbers }) => ({
+        message_id: String(templateId),
+        numbers,
+        variables_values: vars
+      }))
+    })
+  });
+
+  const data = await resp.json().catch(() => ({}));
+  const ok = resp.ok && data.return !== false;
+  const results = {
+    customer: { ok, status: resp.status, data }
+  };
+  results.business = businessPhone === customerPhone ? results.customer : { ok, status: resp.status, data };
+
+  return jsonResponse({
+    sent: ok,
+    configured: true,
+    provider: "fast2sms",
+    sentToCustomer: ok,
+    sentToBusiness: ok,
+    results
+  });
+}
+
 export function OPTIONS() {
   return handleOptions();
 }
@@ -148,6 +209,35 @@ export async function POST(request) {
     return jsonResponse({ error: "Order must contain at least 1 item" }, 400);
   }
 
+  const businessPhone = normalizeWhatsAppPhone(
+    process.env.WHATSAPP_BUSINESS_NUMBER || DEFAULT_BUSINESS_WHATSAPP
+  );
+
+  const fast2SmsKey = process.env.FAST2SMS_API_KEY;
+  const fast2SmsPhoneId = process.env.FAST2SMS_WHATSAPP_PHONE_ID;
+  const fast2SmsTemplateId = process.env.FAST2SMS_WHATSAPP_TEMPLATE_ID;
+
+  if (fast2SmsKey && fast2SmsPhoneId && fast2SmsTemplateId) {
+    try {
+      return await sendViaFast2SmsWhatsApp({
+        apiKey: fast2SmsKey,
+        phoneNumberId: fast2SmsPhoneId,
+        templateId: fast2SmsTemplateId,
+        order,
+        totals,
+        customerPhone,
+        businessPhone
+      });
+    } catch (err) {
+      return jsonResponse({
+        sent: false,
+        configured: true,
+        provider: "fast2sms",
+        error: err.message
+      }, 502);
+    }
+  }
+
   const token = process.env.WHATSAPP_ACCESS_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
@@ -156,13 +246,9 @@ export async function POST(request) {
       sent: false,
       configured: false,
       reason: "MISSING_WHATSAPP_CONFIG",
-      message: "Meta WhatsApp Cloud API credentials are not configured yet."
+      message: "WhatsApp API credentials are not configured yet."
     });
   }
-
-  const businessPhone = normalizeWhatsAppPhone(
-    process.env.WHATSAPP_BUSINESS_NUMBER || DEFAULT_BUSINESS_WHATSAPP
-  );
   const apiVersion = process.env.WHATSAPP_API_VERSION || DEFAULT_API_VERSION;
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME || DEFAULT_TEMPLATE_NAME;
   const templateLang = process.env.WHATSAPP_TEMPLATE_LANG || DEFAULT_TEMPLATE_LANG;
