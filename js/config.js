@@ -45,6 +45,10 @@ const CONFIG = {
     }
   },
 
+  invoice: {
+    sendEndpoint: "/api/send-invoice"
+  },
+
   shipping: {
     standardFee: null, // To be confirmed by team based on location and quantity
     policyNotice: "Shipping charges may vary depending on the delivery location and order quantity. Where applicable, our team will confirm the shipping charges before final payment.",

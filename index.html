@@ -858,9 +858,14 @@
           </div>
         </div>
 
+        <p id="success-whatsapp-status" style="font-size:0.85rem; color:#4b5563; margin:0 0 12px; min-height:1.2em;"></p>
+
         <div class="order-success-actions">
+          <button class="btn btn-royal btn-block" id="btn-modal-invoice">
+            🧾 इन्व्हॉइस पहा / PDF डाउनलोड करा (View / Save PDF)
+          </button>
           <button class="btn btn-whatsapp btn-block" id="btn-modal-whatsapp">
-            💬 व्हॉट्सअ‍ॅपवर ऑर्डर तपशील पाठवा
+            💬 व्हॉट्सअ‍ॅपवर इन्व्हॉइस पाठवा
           </button>
           <button class="btn btn-secondary btn-block" onclick="document.getElementById('order-success-modal').classList.remove('active')">
             पूर्ण झाले (Done)
@@ -921,8 +926,9 @@
 
   <!-- Scripts -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/config.js?v=5"></script>
-  <script src="js/order.js?v=6"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/invoice.js?v=1"></script>
+  <script src="js/order.js?v=7"></script>
   <script src="js/app.js?v=5"></script>
 
 </body>

@@ -3,46 +3,20 @@
  * Creates a Razorpay Order from product quantities and coupon, or explicit paise amount.
  */
 
+import { computeOrderTotals } from "./_pricing.mjs";
 import { handleOptions, jsonResponse, parseJsonBody } from "./_utils.mjs";
-
-const PRODUCTS = {
-  shivsmaran: { price: 249 },
-  shambhusmaran: { price: 249 }
-};
-
-const COUPONS = {
-  SWARAJYA10: { type: "percentage", value: 10 },
-  MITRA50: { type: "flat", value: 50, minSubtotal: 249 },
-  SHAMBHU15: { type: "percentage", value: 15 }
-};
 
 function computeAmountInPaise(body) {
   const hasQuantities =
     body.shivsmaranQty !== undefined || body.shambhusmaranQty !== undefined;
 
   if (hasQuantities) {
-    const shivQty = Math.max(0, parseInt(body.shivsmaranQty, 10) || 0);
-    const shambhuQty = Math.max(0, parseInt(body.shambhusmaranQty, 10) || 0);
-    const subtotal =
-      shivQty * PRODUCTS.shivsmaran.price +
-      shambhuQty * PRODUCTS.shambhusmaran.price;
-
-    if (subtotal <= 0) {
-      return 0;
-    }
-
-    const couponCode = String(body.couponCode || "").trim().toUpperCase();
-    const coupon = couponCode ? COUPONS[couponCode] : null;
-    let discount = 0;
-    if (coupon && (!coupon.minSubtotal || subtotal >= coupon.minSubtotal)) {
-      discount =
-        coupon.type === "percentage"
-          ? Math.round((subtotal * coupon.value) / 100)
-          : Math.min(subtotal, coupon.value);
-    }
-
-    const totalAmountInr = Math.max(1, subtotal - discount);
-    return totalAmountInr * 100;
+    const { totalAmount } = computeOrderTotals({
+      shivsmaranQty: body.shivsmaranQty,
+      shambhusmaranQty: body.shambhusmaranQty,
+      couponCode: body.couponCode
+    });
+    return totalAmount > 0 ? totalAmount * 100 : 0;
   }
 
   return parseInt(body.amount, 10) || 0;

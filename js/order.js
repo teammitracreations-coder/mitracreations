@@ -426,6 +426,7 @@ const OrderManager = {
 
     this.state.lastSubmittedOrder = orderData;
     this.showSuccessModal(orderData);
+    this.sendWhatsAppInvoice(orderData);
 
     form.reset();
     this.setSelection(0, 0);
@@ -635,7 +636,44 @@ const OrderManager = {
     }
   },
 
+  sendWhatsAppInvoice: async function(orderData) {
+    const statusEl = document.getElementById('success-whatsapp-status');
+    const endpoint = (CONFIG.invoice && CONFIG.invoice.sendEndpoint) || '/api/send-invoice';
+
+    if (statusEl) {
+      statusEl.textContent = '⏳ WhatsApp इन्व्हॉइस पाठवला जात आहे...';
+    }
+
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order: orderData })
+      });
+      const result = await resp.json().catch(() => ({}));
+
+      if (!statusEl) return;
+
+      if (result.sentToCustomer && result.sentToBusiness) {
+        statusEl.textContent = `✅ WhatsApp इन्व्हॉइस आपल्या नंबरवर (+91 ${orderData.phone}) आणि मित्र क्रिएशन्सकडे पाठवला आहे.`;
+      } else if (result.sentToCustomer || result.sentToBusiness) {
+        statusEl.textContent = '✅ WhatsApp इन्व्हॉइस पाठवला आहे.';
+      } else {
+        statusEl.textContent = '📄 इन्व्हॉइस तयार आहे! खालील बटनावरून PDF डाउनलोड करा किंवा WhatsApp वर शेअर करा.';
+      }
+    } catch (err) {
+      console.warn('WhatsApp invoice dispatch note:', err);
+      if (statusEl) {
+        statusEl.textContent = '📄 इन्व्हॉइस तयार आहे! खालील बटनावरून PDF डाउनलोड करा किंवा WhatsApp वर शेअर करा.';
+      }
+    }
+  },
+
   formatWhatsAppMessage: function(order) {
+    if (typeof InvoiceManager !== 'undefined' && InvoiceManager.formatWhatsAppInvoice) {
+      return InvoiceManager.formatWhatsAppInvoice(order);
+    }
+
     let itemsText = '';
     if (order.shivsmaranQty > 0) itemsText += '• शिवस्मरण: ' + order.shivsmaranQty + ' प्रत\n';
     if (order.shambhusmaranQty > 0) itemsText += '• शंभूस्मरण: ' + order.shambhusmaranQty + ' प्रत\n';
@@ -688,6 +726,15 @@ const OrderManager = {
       paymentStatusEl.textContent = order.utrNumber && order.utrNumber !== 'N/A'
         ? `${order.paymentStatus} (${order.utrNumber})`
         : order.paymentStatus;
+    }
+
+    const invoiceBtn = document.getElementById('btn-modal-invoice');
+    if (invoiceBtn) {
+      invoiceBtn.onclick = () => {
+        if (typeof InvoiceManager !== 'undefined' && InvoiceManager.openPrintableInvoice) {
+          InvoiceManager.openPrintableInvoice(order);
+        }
+      };
     }
 
     const waBtn = document.getElementById('btn-modal-whatsapp');
