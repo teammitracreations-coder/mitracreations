@@ -385,7 +385,7 @@
         </div>
 
         <div class="order-form-body">
-          <form id="mitra-order-form">
+          <form id="mitra-order-form" autocomplete="off">
             
             <!-- SECTION A: CUSTOMER INFORMATION -->
             <div class="form-section">
@@ -395,14 +395,14 @@
                 <label class="form-label" for="cust-name">
                   पूर्ण नाव (Full Name) <span class="required">*</span>
                 </label>
-                <input type="text" id="cust-name" class="form-control" placeholder="उदा. राहुल प्रकाश जोशी" required>
+                <input type="text" id="cust-name" class="form-control" autocomplete="off" required>
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="cust-phone">
                   मोबाईल / व्हॉट्सअ‍ॅप नंबर (Mobile / WhatsApp Number) <span class="required">*</span>
                 </label>
-                <input type="tel" id="cust-phone" class="form-control" placeholder="१० अंकी मोबाईल / व्हॉट्सअ‍ॅप नंबर" maxlength="10" required>
+                <input type="tel" id="cust-phone" class="form-control" maxlength="10" autocomplete="off" required>
               </div>
 
               <div class="form-row-2">
@@ -410,13 +410,13 @@
                   <label class="form-label" for="cust-instagram">
                     इन्स्टाग्राम युझरनेम (Instagram Handle)
                   </label>
-                  <input type="text" id="cust-instagram" class="form-control" placeholder="@username (ऐच्छिक)">
+                  <input type="text" id="cust-instagram" class="form-control" autocomplete="off">
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="cust-email">
                     ईमेल आयडी (Email Address)
                   </label>
-                  <input type="email" id="cust-email" class="form-control" placeholder="name@example.com (ऐच्छिक)">
+                  <input type="email" id="cust-email" class="form-control" autocomplete="off">
                 </div>
               </div>
             </div>
@@ -467,7 +467,7 @@
                 <label class="form-label" for="cust-address">
                   पूर्ण पत्ता (Full Address) <span class="required">*</span>
                 </label>
-                <textarea id="cust-address" class="form-control" rows="2" placeholder="घर/फ्लॅट क्र., इमारतीचे नाव, गल्ली/रस्ता, परिसर, लँडमार्क" required></textarea>
+                <textarea id="cust-address" class="form-control" rows="2" autocomplete="off" required></textarea>
               </div>
 
               <div class="form-row-2">
@@ -475,13 +475,13 @@
                   <label class="form-label" for="cust-city">
                     शहर / गाव (City) <span class="required">*</span>
                   </label>
-                  <input type="text" id="cust-city" class="form-control" placeholder="उदा. पुणे / मुंबई / कोल्हापूर" required>
+                  <input type="text" id="cust-city" class="form-control" autocomplete="off" required>
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="cust-state">
                     राज्य (State) <span class="required">*</span>
                   </label>
-                  <input type="text" id="cust-state" class="form-control" value="महाराष्ट्र (Maharashtra)" required>
+                  <input type="text" id="cust-state" class="form-control" value="महाराष्ट्र (Maharashtra)" autocomplete="off" required>
                 </div>
               </div>
 
@@ -490,7 +490,7 @@
                   <label class="form-label" for="cust-pincode">
                     पिन कोड (PIN Code) <span class="required">*</span>
                   </label>
-                  <input type="text" id="cust-pincode" class="form-control" placeholder="६ अंकी पिन कोड" maxlength="6" required>
+                  <input type="text" id="cust-pincode" class="form-control" maxlength="6" autocomplete="off" required>
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="cust-delivery-pref">
@@ -514,7 +514,7 @@
                   <span style="font-size:0.75rem; color:var(--color-gold); font-weight:600;">उदा. SWARAJYA10</span>
                 </label>
                 <div style="display:flex; gap:10px; margin-top:6px;">
-                  <input type="text" id="coupon-code-input" class="form-control" placeholder="कूपन कोड प्रविष्ट करा" style="text-transform:uppercase; font-weight:700; letter-spacing:1px;">
+                  <input type="text" id="coupon-code-input" class="form-control" autocomplete="off" style="text-transform:uppercase; font-weight:700; letter-spacing:1px;">
                   <button type="button" class="btn btn-secondary" id="btn-apply-coupon" style="white-space:nowrap; padding:10px 18px;">लागू करा</button>
                   <button type="button" class="btn btn-secondary" id="btn-remove-coupon" style="white-space:nowrap; padding:10px 18px; display:none; background:#eee; color:#666;">हटवा</button>
                 </div>
@@ -593,7 +593,7 @@
                   <label class="form-label" for="cust-utr">
                     UTR / व्यवहार क्रमांक (Transaction Reference)
                   </label>
-                  <input type="text" id="cust-utr" class="form-control" placeholder="१२ अंकी UPI व्यवहार संदर्भ क्रमांक">
+                  <input type="text" id="cust-utr" class="form-control" autocomplete="off">
                 </div>
               </div>
             </div>
@@ -605,7 +605,7 @@
                 <label class="form-label" for="cust-notes">
                   काही विशेष सूचना असल्यास येथे लिहा (ऐच्छिक)
                 </label>
-                <textarea id="cust-notes" class="form-control" rows="2" placeholder="डिलिव्हरीबाबत काही विशेष सूचना..."></textarea>
+                <textarea id="cust-notes" class="form-control" rows="2" autocomplete="off"></textarea>
               </div>
             </div>
 
