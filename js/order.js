@@ -427,7 +427,11 @@ const OrderManager = {
     this.state.lastSubmittedOrder = orderData;
     this.showSuccessModal(orderData);
     this.sendWhatsAppInvoice(orderData);
-    if (orderData.paymentStatus === 'Paid — Razorpay Verified') {
+    if (
+      CONFIG.invoice &&
+      CONFIG.invoice.smsEnabled &&
+      orderData.paymentStatus === 'Paid — Razorpay Verified'
+    ) {
       this.sendPaymentSms(orderData);
     }
 

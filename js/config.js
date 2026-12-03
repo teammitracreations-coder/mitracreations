@@ -47,7 +47,8 @@ const CONFIG = {
 
   invoice: {
     sendEndpoint: "/api/send-invoice",
-    smsEndpoint: "/api/send-sms"
+    smsEndpoint: "/api/send-sms",
+    smsEnabled: false
   },
 
   shipping: {

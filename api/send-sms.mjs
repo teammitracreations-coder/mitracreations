@@ -49,6 +49,13 @@ function buildFast2SmsPayload({ order, totals, numbers }) {
     };
   }
 
+  if (process.env.FAST2SMS_ALLOW_QUICK_SMS !== "true") {
+    return {
+      disabledQuickSms: true,
+      error: "Quick SMS (route q) is disabled to prevent ₹7/SMS charges."
+    };
+  }
+
   return {
     payload: {
       route: "q",
@@ -97,11 +104,20 @@ export async function POST(request) {
     process.env.BUSINESS_SMS_NUMBER || DEFAULT_BUSINESS_MOBILE
   );
   const recipients = Array.from(new Set([customerMobile, businessMobile].filter(Boolean)));
-  const { payload, error: buildError } = buildFast2SmsPayload({
+  const { payload, disabledQuickSms, error: buildError } = buildFast2SmsPayload({
     order,
     totals,
     numbers: recipients.join(",")
   });
+
+  if (disabledQuickSms) {
+    return jsonResponse({
+      sent: false,
+      configured: false,
+      reason: "QUICK_SMS_DISABLED",
+      message: buildError
+    });
+  }
 
   if (buildError) {
     return jsonResponse({ sent: false, configured: false, error: buildError }, 400);
