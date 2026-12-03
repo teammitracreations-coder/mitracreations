@@ -29,7 +29,7 @@ const CONFIG = {
   },
 
   googleSheets: {
-    webhookUrl: "https://script.google.com/macros/s/AKfycbwWFSvhrz0qrsM4QLeDjcTaQSnFGvWOF0Z_I_48zhDnir45Yzx4ZZR8dDwUR5qMT9zkmA/exec"
+    webhookUrl: "https://script.google.com/macros/s/AKfycbzRb5xygzy-bjQVL_9lb4qCgo8nFEqHE8pLz8Xdz82pg3Vsq6f2gtOaJANysvOqCn71Pg/exec"
   },
 
   payment: {

@@ -514,6 +514,10 @@ function buildInvoiceHtml_(inv) {
     "</body></html>";
 }
 
+function authorizeEmail() {
+  Logger.log("Remaining email quota: " + MailApp.getRemainingDailyQuota());
+}
+
 function sendInvoiceEmails_(inv) {
   var result = { sentToOwner: false, sentToCustomer: false };
 
