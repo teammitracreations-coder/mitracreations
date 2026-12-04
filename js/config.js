@@ -38,7 +38,7 @@ const CONFIG = {
     qrImage: "assets/images/upi-qr.svg",
     razorpay: {
       enabled: true,
-      keyId: "rzp_test_U7g4x4m4t6v3t1",
+      keyId: "rzp_live_U7tIdQPNB5ru9a",
       createOrderEndpoint: "/api/create-order",
       verifyEndpoint: "/api/verify-payment",
       themeColor: "#681D24"
