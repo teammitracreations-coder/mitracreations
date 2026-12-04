@@ -37,7 +37,8 @@ var BRAND_WEBSITE = "https://www.mitracreations.com";
 
 var RZP_PRODUCTS = {
   shivsmaran: { price: 249 },
-  shambhusmaran: { price: 249 }
+  shambhusmaran: { price: 249 },
+  combo: { price: 479 }
 };
 
 var RZP_COUPONS = {
@@ -71,11 +72,12 @@ function handleCreateRazorpayOrder(data) {
 
   var shivQty = Math.max(0, parseInt(data.shivsmaranQty, 10) || 0);
   var shambhuQty = Math.max(0, parseInt(data.shambhusmaranQty, 10) || 0);
-  if (shivQty + shambhuQty <= 0) {
+  var comboQty = Math.max(0, parseInt(data.comboQty, 10) || 0);
+  if (shivQty + shambhuQty + comboQty <= 0) {
     return jsonResponse({ status: "error", error: "At least 1 item is required." });
   }
 
-  var subtotal = (shivQty * RZP_PRODUCTS.shivsmaran.price) + (shambhuQty * RZP_PRODUCTS.shambhusmaran.price);
+  var subtotal = (shivQty * RZP_PRODUCTS.shivsmaran.price) + (shambhuQty * RZP_PRODUCTS.shambhusmaran.price) + (comboQty * RZP_PRODUCTS.combo.price);
   var couponCode = String(data.couponCode || "").trim().toUpperCase();
   var discount = 0;
   var coupon = couponCode ? RZP_COUPONS[couponCode] : null;
@@ -85,7 +87,9 @@ function handleCreateRazorpayOrder(data) {
       : Math.min(subtotal, coupon.value);
   }
 
-  var totalAmountInr = Math.max(1, subtotal - discount);
+  var state = String(data.state || "Maharashtra").trim().toLowerCase();
+  var shippingFee = state === "maharashtra" ? 30 : 50;
+  var totalAmountInr = Math.max(1, subtotal - discount + shippingFee);
   var amountInPaise = totalAmountInr * 100;
   var receipt = String(data.receipt || ("MC-" + Date.now())).slice(0, 40);
 
@@ -101,6 +105,7 @@ function handleCreateRazorpayOrder(data) {
       notes: {
         shivsmaranQty: String(shivQty),
         shambhusmaranQty: String(shambhuQty),
+        comboQty: String(comboQty),
         couponCode: coupon ? couponCode : "None"
       }
     }),
@@ -204,15 +209,26 @@ function doPost(e) {
     var instagram = data.instagram || "";
     var email = data.email || "";
     var flatStreet = data.address || "";
-    var city = data.city || "";
+    var district = data.district || "";
+    var city = data.rawCity || data.city || "";
+    if (!data.rawCity && district && city.indexOf(district) === -1) {
+      city = city ? (city + ", " + district) : district;
+    }
     var state = data.state || "Maharashtra";
     var pincode = data.pincode ? ("'" + data.pincode) : "";
     var deliveryPreference = data.deliveryPreference || "Courier";
     
     // Product quantities
-    var shivsmaranQty = Number(data.shivsmaranQty) || 0;
-    var shambhusmaranQty = Number(data.shambhusmaranQty) || 0;
-    var totalItems = Number(data.totalItems) || (shivsmaranQty + shambhusmaranQty);
+    var comboQty = Number(data.comboQty) || 0;
+    var shivsmaranQty = data.rawShivsmaranQty !== undefined
+      ? (Number(data.rawShivsmaranQty) || 0)
+      : (data.includesComboInItemQty ? Math.max(0, (Number(data.shivsmaranQty) || 0) - comboQty) : (Number(data.shivsmaranQty) || 0));
+    var shambhusmaranQty = data.rawShambhusmaranQty !== undefined
+      ? (Number(data.rawShambhusmaranQty) || 0)
+      : (data.includesComboInItemQty ? Math.max(0, (Number(data.shambhusmaranQty) || 0) - comboQty) : (Number(data.shambhusmaranQty) || 0));
+    var totalItems = Number(data.totalItems) || (shivsmaranQty + shambhusmaranQty + (comboQty * 2));
+    var effectiveShivQty = shivsmaranQty + comboQty;
+    var effectiveShambhuQty = shambhusmaranQty + comboQty;
     
     // Financials & Discounts
     var subtotal = Number(data.subtotal) || 0;
@@ -239,8 +255,8 @@ function doPost(e) {
       state,
       pincode,
       deliveryPreference,
-      shivsmaranQty,
-      shambhusmaranQty,
+      effectiveShivQty,
+      effectiveShambhuQty,
       totalItems,
       subtotal,
       appliedCoupon,
@@ -275,12 +291,13 @@ function doPost(e) {
         phone: String(data.phone || ""),
         email: String(email || "").trim(),
         address: flatStreet,
-        city: city,
+        city: district && city.indexOf(district) === -1 ? (city + ", " + district) : city,
         state: state,
         pincode: String(data.pincode || ""),
         deliveryPreference: deliveryPreference,
         shivsmaranQty: shivsmaranQty,
         shambhusmaranQty: shambhusmaranQty,
+        comboQty: comboQty,
         subtotal: subtotal,
         appliedCoupon: appliedCoupon,
         discountAmount: discountAmount,
@@ -413,7 +430,7 @@ function buildInvoiceHtml_(inv) {
     var shivTotal = inv.shivsmaranQty * RZP_PRODUCTS.shivsmaran.price;
     rowsHtml +=
       "<tr>" +
-        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shivsmaran Wall Calendar (2026-2027)</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shivsmaran Desk Calendar (2026-2027)</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:center;'>" + inv.shivsmaranQty + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right;'>Rs. " + RZP_PRODUCTS.shivsmaran.price + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right; font-weight:bold;'>Rs. " + shivTotal + "</td>" +
@@ -424,10 +441,21 @@ function buildInvoiceHtml_(inv) {
     var shambhuTotal = inv.shambhusmaranQty * RZP_PRODUCTS.shambhusmaran.price;
     rowsHtml +=
       "<tr>" +
-        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shambhusmaran Wall Calendar (2026-2027)</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shambhusmaran Desk Calendar (2026-2027)</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:center;'>" + inv.shambhusmaranQty + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right;'>Rs. " + RZP_PRODUCTS.shambhusmaran.price + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right; font-weight:bold;'>Rs. " + shambhuTotal + "</td>" +
+      "</tr>";
+  }
+
+  if (inv.comboQty > 0) {
+    var comboTotal = inv.comboQty * RZP_PRODUCTS.combo.price;
+    rowsHtml +=
+      "<tr>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shivsmaran + Shambhusmaran Combo (2026-2027)</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:center;'>" + inv.comboQty + "</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right;'>Rs. " + RZP_PRODUCTS.combo.price + "</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right; font-weight:bold;'>Rs. " + comboTotal + "</td>" +
       "</tr>";
   }
 
@@ -474,7 +502,7 @@ function buildInvoiceHtml_(inv) {
               "<div><strong>Status:</strong> " + esc(inv.paymentStatus) + "</div>" +
               (inv.utrNumber && inv.utrNumber !== "N/A" ? "<div><strong>Transaction / Ref ID:</strong> " + esc(inv.utrNumber) + "</div>" : "") +
               "<div><strong>Delivery Method:</strong> " + esc(inv.deliveryPreference || "Courier") + "</div>" +
-              "<div><strong>Courier Fee:</strong> To be confirmed by team</div>" +
+              "<div><strong>Delivery Charges:</strong> " + esc(inv.shippingStatus) + "</div>" +
             "</td>" +
           "</tr>" +
         "</table>" +
@@ -495,8 +523,12 @@ function buildInvoiceHtml_(inv) {
               "<td style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>Rs. " + inv.subtotal + "</td>" +
             "</tr>" +
             discountRowHtml +
+            "<tr>" +
+              "<td colspan='3' style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>Delivery Charges</td>" +
+              "<td style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>" + esc(inv.shippingStatus) + "</td>" +
+            "</tr>" +
             "<tr style='background:#fcf9f2;'>" +
-              "<td colspan='3' style='padding:11px 12px; text-align:right; font-weight:bold; font-size:15px; color:#580808; border-top:2px solid #580808;'>Total Calendar Amount</td>" +
+              "<td colspan='3' style='padding:11px 12px; text-align:right; font-weight:bold; font-size:15px; color:#580808; border-top:2px solid #580808;'>Total Paid</td>" +
               "<td style='padding:11px 12px; text-align:right; font-weight:bold; font-size:15px; color:#580808; border-top:2px solid #580808;'>Rs. " + inv.totalAmount + "</td>" +
             "</tr>" +
           "</tbody>" +

@@ -94,7 +94,9 @@ export async function POST(request) {
   const totals = computeOrderTotals({
     shivsmaranQty: order.shivsmaranQty,
     shambhusmaranQty: order.shambhusmaranQty,
-    couponCode: order.appliedCoupon !== "None" ? order.appliedCoupon : ""
+    comboQty: order.comboQty,
+    couponCode: order.appliedCoupon !== "None" ? order.appliedCoupon : "",
+    state: order.state
   });
   if (totals.totalItems <= 0) {
     return jsonResponse({ error: "Order must contain at least 1 item" }, 400);

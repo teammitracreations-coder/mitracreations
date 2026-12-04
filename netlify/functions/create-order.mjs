@@ -7,13 +7,19 @@
 
 const PRODUCTS = {
   shivsmaran: { price: 249 },
-  shambhusmaran: { price: 249 }
+  shambhusmaran: { price: 249 },
+  combo: { price: 479 }
 };
 
 const COUPONS = {
   SWARAJYA10: { type: "percentage", value: 10 },
   MITRA50: { type: "flat", value: 50, minSubtotal: 249 },
   SHAMBHU15: { type: "percentage", value: 15 }
+};
+
+const SHIPPING = {
+  maharashtra: 30,
+  otherState: 50
 };
 
 const corsHeaders = {
@@ -57,13 +63,25 @@ export default async (req) => {
     return Response.json({ error: "Invalid JSON body" }, { status: 400, headers: corsHeaders });
   }
 
-  let amountInPaise = parseInt(body.amount, 10);
+  const hasQuantities =
+    body.shivsmaranQty !== undefined ||
+    body.shambhusmaranQty !== undefined ||
+    body.comboQty !== undefined;
 
-  // If amount is not passed directly in paise, compute from quantities and coupon
-  if (!amountInPaise || isNaN(amountInPaise) || amountInPaise <= 0) {
+  let amountInPaise = 0;
+
+  if (hasQuantities) {
     const shivQty = Math.max(0, parseInt(body.shivsmaranQty, 10) || 0);
     const shambhuQty = Math.max(0, parseInt(body.shambhusmaranQty, 10) || 0);
-    const subtotal = (shivQty * PRODUCTS.shivsmaran.price) + (shambhuQty * PRODUCTS.shambhusmaran.price);
+    const comboQty = Math.max(0, parseInt(body.comboQty, 10) || 0);
+    const subtotal =
+      (shivQty * PRODUCTS.shivsmaran.price) +
+      (shambhuQty * PRODUCTS.shambhusmaran.price) +
+      (comboQty * PRODUCTS.combo.price);
+
+    if (subtotal <= 0) {
+      return Response.json({ error: "At least one item is required" }, { status: 400, headers: corsHeaders });
+    }
 
     const couponCode = (body.couponCode || "").trim().toUpperCase();
     let discount = 0;
@@ -74,8 +92,13 @@ export default async (req) => {
         : Math.min(subtotal, coupon.value);
     }
 
-    const totalAmountInr = Math.max(1, subtotal - discount);
+    const shippingFee = String(body.state || "Maharashtra").trim().toLowerCase() === "maharashtra"
+      ? SHIPPING.maharashtra
+      : SHIPPING.otherState;
+    const totalAmountInr = Math.max(1, subtotal - discount + shippingFee);
     amountInPaise = totalAmountInr * 100;
+  } else {
+    amountInPaise = parseInt(body.amount, 10) || 0;
   }
 
   // Minimum amount check: 100 paise (₹1)
@@ -104,7 +127,8 @@ export default async (req) => {
         receipt,
         notes: {
           receipt,
-          source: "mitracreations"
+          source: "mitracreations",
+          delivery_state: String(body.state || "Maharashtra").slice(0, 50)
         }
       })
     });
@@ -125,7 +149,8 @@ export default async (req) => {
       order_id: rzpData.id,
       amount: rzpData.amount,
       currency: rzpData.currency,
-      key_id: keyId
+      key_id: keyId,
+      total_amount: amountInPaise / 100
     }, { headers: corsHeaders });
   } catch (err) {
     return Response.json(

@@ -33,11 +33,12 @@ const InvoiceManager = {
   buildInvoiceData: function(order) {
     const shivPrice = (CONFIG.products && CONFIG.products.shivsmaran && CONFIG.products.shivsmaran.price) || 249;
     const shambhuPrice = (CONFIG.products && CONFIG.products.shambhusmaran && CONFIG.products.shambhusmaran.price) || 249;
+    const comboPrice = (CONFIG.products && CONFIG.products.combo && CONFIG.products.combo.price) || 479;
 
     const items = [];
     if (order.shivsmaranQty > 0) {
       items.push({
-        name: 'शिवस्मरण दिनदर्शिका (Shivsmaran Wall Calendar)',
+        name: 'शिवस्मरण दिनदर्शिका (Shivsmaran Desk Calendar)',
         qty: order.shivsmaranQty,
         unitPrice: shivPrice,
         lineTotal: order.shivsmaranQty * shivPrice
@@ -45,10 +46,18 @@ const InvoiceManager = {
     }
     if (order.shambhusmaranQty > 0) {
       items.push({
-        name: 'शंभूस्मरण दिनदर्शिका (Shambhusmaran Wall Calendar)',
+        name: 'शंभूस्मरण दिनदर्शिका (Shambhusmaran Desk Calendar)',
         qty: order.shambhusmaranQty,
         unitPrice: shambhuPrice,
         lineTotal: order.shambhusmaranQty * shambhuPrice
+      });
+    }
+    if (order.comboQty > 0) {
+      items.push({
+        name: 'शिवस्मरण + शंभूस्मरण दिनदर्शिका कॉम्बो',
+        qty: order.comboQty,
+        unitPrice: comboPrice,
+        lineTotal: order.comboQty * comboPrice
       });
     }
 
@@ -79,17 +88,17 @@ const InvoiceManager = {
       '*तपशील:*\n' + itemsText + '\n' +
       '*उप-एकूण (Subtotal):* ₹' + order.subtotal + '\n' +
       discountText +
-      '*एकूण देय रक्कम:* ₹' + order.totalAmount + ' + कुरिअर शुल्क\n' +
-      '*डिलिव्हरी शुल्क:* ' + order.shippingStatus + '\n' +
+      '*डिलिव्हरी शुल्क:* ₹' + order.shippingFee + '\n' +
+      '*एकूण भरलेली रक्कम:* ₹' + order.totalAmount + '\n' +
       '*पेमेंट स्थिती:* ' + order.paymentStatus + '\n' +
       (order.utrNumber && order.utrNumber !== 'N/A' ? '*संदर्भ / Payment ID:* ' + order.utrNumber + '\n' : '') +
       '————————————\n' +
       '*डिलिव्हरी पत्ता:*\n' +
       order.address + '\n' +
-      order.city + ', ' + order.state + ' — ' + order.pincode + '\n' +
+      order.city + ', ' + order.district + ', ' + order.state + ' — ' + order.pincode + '\n' +
       (order.notes ? '*विशेष सूचना:* ' + order.notes + '\n' : '') +
       '————————————\n' +
-      'कृपया माझी ऑर्डर कन्फर्म करावी. धन्यवाद!';
+      'ऑनलाइन पेमेंट यशस्वी झाले असून ऑर्डर निश्चित झाली आहे. धन्यवाद!';
   },
 
   buildPrintableHtml: function(order) {
@@ -182,14 +191,14 @@ const InvoiceManager = {
         <div>Mobile / WhatsApp: +91 ${esc(order.phone)}</div>
         ${order.email ? `<div>Email: ${esc(order.email)}</div>` : ''}
         <div>${esc(order.address)}</div>
-        <div>${esc(order.city)}, ${esc(order.state)} — ${esc(order.pincode)}</div>
+        <div>${esc(order.city)}, ${esc(order.district)}, ${esc(order.state)} — ${esc(order.pincode)}</div>
       </div>
       <div class="box">
         <h3>Payment Information</h3>
         <div><strong>Status:</strong> ${esc(order.paymentStatus)}</div>
         ${order.utrNumber && order.utrNumber !== 'N/A' ? `<div><strong>Transaction / Ref ID:</strong> ${esc(order.utrNumber)}</div>` : ''}
         <div><strong>Delivery Method:</strong> ${esc(order.deliveryPreference || 'Courier')}</div>
-        <div><strong>Courier Charges:</strong> ${esc(order.shippingStatus)}</div>
+        <div><strong>Delivery Charges:</strong> ₹${esc(order.shippingFee)}</div>
       </div>
     </div>
 
@@ -209,8 +218,12 @@ const InvoiceManager = {
           <td style="text-align:right;">₹${esc(order.subtotal)}</td>
         </tr>
         ${discountRow}
+        <tr>
+          <td colspan="3" style="text-align:right;">Delivery Charges</td>
+          <td style="text-align:right;">₹${esc(order.shippingFee)}</td>
+        </tr>
         <tr class="total-row">
-          <td colspan="3" style="text-align:right;">Total Calendar Amount</td>
+          <td colspan="3" style="text-align:right;">Total Paid</td>
           <td style="text-align:right;">₹${esc(order.totalAmount)}</td>
         </tr>
       </tbody>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | मित्र क्रिएशन्स</title>
+  <meta name="description" content="मित्र क्रिएशन्स दिनदर्शिका सुरक्षित चेकआउट">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=33">
+  <link rel="stylesheet" href="css/components.css?v=20">
+  <link rel="stylesheet" href="css/checkout.css?v=3">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+</head>
+<body class="checkout-page">
+  <header class="checkout-header">
+    <div class="checkout-header-inner">
+      <a href="index.html" class="checkout-brand" aria-label="मित्र क्रिएशन्स मुख्यपृष्ठ">
+        <img src="assets/images/logo.png" alt="MITRA CREATIONS">
+      </a>
+      <div class="checkout-header-status">
+        <span class="checkout-lock" aria-hidden="true">▣</span>
+        सुरक्षित चेकआउट
+      </div>
+      <a href="index.html#calendars" class="checkout-back">← खरेदी सुरू ठेवा</a>
+    </div>
+  </header>
+
+  <main class="checkout-main">
+    <div class="checkout-intro">
+      <p>तुमची ऑर्डर पूर्ण करा</p>
+      <h1>चेकआउट</h1>
+      <div class="checkout-progress" aria-label="Checkout progress">
+        <span class="is-complete">कार्ट</span>
+        <i></i>
+        <span class="is-active">माहिती व पेमेंट</span>
+        <i></i>
+        <span>ऑर्डर पूर्ण</span>
+      </div>
+    </div>
+
+    <form id="mitra-order-form" class="checkout-layout" autocomplete="on">
+      <div class="checkout-details">
+        <section class="checkout-panel">
+          <div class="checkout-panel-heading">
+            <span>1</span>
+            <div>
+              <h2>संपर्क माहिती</h2>
+              <p>ऑर्डर अपडेट आणि इनव्हॉइससाठी</p>
+            </div>
+          </div>
+          <div class="checkout-field-grid">
+            <div class="form-group checkout-field-full">
+              <label class="form-label" for="cust-name">पूर्ण नाव <span class="required">*</span></label>
+              <input type="text" id="cust-name" class="form-control" autocomplete="name" placeholder="तुमचे पूर्ण नाव" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cust-phone">मोबाईल / WhatsApp <span class="required">*</span></label>
+              <input type="tel" id="cust-phone" class="form-control" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 अंकी नंबर" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cust-email">ईमेल <span class="required">*</span></label>
+              <input type="email" id="cust-email" class="form-control" autocomplete="email" placeholder="इनव्हॉइससाठी ईमेल" required>
+            </div>
+          </div>
+        </section>
+
+        <section class="checkout-panel">
+          <div class="checkout-panel-heading">
+            <span>2</span>
+            <div>
+              <h2>डिलिव्हरी पत्ता</h2>
+              <p>कुरिअरसाठी अचूक पत्ता द्या</p>
+            </div>
+          </div>
+          <div class="checkout-field-grid">
+            <div class="form-group checkout-field-full">
+              <label class="form-label" for="cust-address">घर / इमारत / रस्ता <span class="required">*</span></label>
+              <textarea id="cust-address" class="form-control" rows="2" autocomplete="street-address" placeholder="पूर्ण पत्ता" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cust-city">शहर / गाव <span class="required">*</span></label>
+              <input type="text" id="cust-city" class="form-control" autocomplete="address-level2" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cust-district">जिल्हा (District) <span class="required">*</span></label>
+              <input type="text" id="cust-district" class="form-control" placeholder="तुमचा जिल्हा" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cust-pincode">पिन कोड <span class="required">*</span></label>
+              <input type="text" id="cust-pincode" class="form-control" inputmode="numeric" maxlength="6" autocomplete="postal-code" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cust-state">राज्य / केंद्रशासित प्रदेश <span class="required">*</span></label>
+              <select id="cust-state" class="form-control" autocomplete="address-level1" required>
+                <option value="Maharashtra" selected>महाराष्ट्र (Maharashtra)</option>
+                <option value="Andhra Pradesh">आंध्र प्रदेश (Andhra Pradesh)</option>
+                <option value="Arunachal Pradesh">अरुणाचल प्रदेश (Arunachal Pradesh)</option>
+                <option value="Assam">आसाम (Assam)</option>
+                <option value="Bihar">बिहार (Bihar)</option>
+                <option value="Chhattisgarh">छत्तीसगड (Chhattisgarh)</option>
+                <option value="Goa">गोवा (Goa)</option>
+                <option value="Gujarat">गुजरात (Gujarat)</option>
+                <option value="Haryana">हरियाणा (Haryana)</option>
+                <option value="Himachal Pradesh">हिमाचल प्रदेश (Himachal Pradesh)</option>
+                <option value="Jharkhand">झारखंड (Jharkhand)</option>
+                <option value="Karnataka">कर्नाटक (Karnataka)</option>
+                <option value="Kerala">केरळ (Kerala)</option>
+                <option value="Madhya Pradesh">मध्य प्रदेश (Madhya Pradesh)</option>
+                <option value="Manipur">मणिपूर (Manipur)</option>
+                <option value="Meghalaya">मेघालय (Meghalaya)</option>
+                <option value="Mizoram">मिझोराम (Mizoram)</option>
+                <option value="Nagaland">नागालँड (Nagaland)</option>
+                <option value="Odisha">ओडिशा (Odisha)</option>
+                <option value="Punjab">पंजाब (Punjab)</option>
+                <option value="Rajasthan">राजस्थान (Rajasthan)</option>
+                <option value="Sikkim">सिक्कीम (Sikkim)</option>
+                <option value="Tamil Nadu">तामिळनाडू (Tamil Nadu)</option>
+                <option value="Telangana">तेलंगणा (Telangana)</option>
+                <option value="Tripura">त्रिपुरा (Tripura)</option>
+                <option value="Uttar Pradesh">उत्तर प्रदेश (Uttar Pradesh)</option>
+                <option value="Uttarakhand">उत्तराखंड (Uttarakhand)</option>
+                <option value="West Bengal">पश्चिम बंगाल (West Bengal)</option>
+                <option value="Andaman and Nicobar Islands">अंदमान आणि निकोबार बेटे</option>
+                <option value="Chandigarh">चंदीगड (Chandigarh)</option>
+                <option value="Dadra and Nagar Haveli and Daman and Diu">दादरा आणि नगर हवेली आणि दमण आणि दीव</option>
+                <option value="Delhi">दिल्ली (Delhi)</option>
+                <option value="Jammu and Kashmir">जम्मू आणि काश्मीर</option>
+                <option value="Ladakh">लडाख (Ladakh)</option>
+                <option value="Lakshadweep">लक्षद्वीप (Lakshadweep)</option>
+                <option value="Puducherry">पुद्दुचेरी (Puducherry)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="checkout-panel">
+          <div class="checkout-panel-heading">
+            <span>3</span>
+            <div>
+              <h2>पेमेंट</h2>
+              <p>ऑर्डर पूर्ण करण्यासाठी ऑनलाइन पेमेंट आवश्यक आहे</p>
+            </div>
+          </div>
+          <div class="checkout-payment-options">
+            <div class="checkout-payment-option is-selected">
+              <span class="payment-option-icon">₹</span>
+              <span><strong>ऑनलाइन पेमेंट</strong><small>UPI, GPay, PhonePe, कार्ड किंवा नेटबँकिंग</small></span>
+              <b>आवश्यक</b>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="checkout-summary">
+        <div class="checkout-summary-card">
+          <div class="checkout-summary-head">
+            <h2>तुमची ऑर्डर</h2>
+          </div>
+
+          <div class="checkout-products">
+            <div class="checkout-product-row">
+              <img src="assets/images/Marathi portrait desk calendar mockup.png" alt="शिवस्मरण">
+              <div><strong>शिवस्मरण</strong><small>₹249 / प्रत</small></div>
+              <div class="quantity-control">
+                <button type="button" class="qty-btn" data-product="shivsmaran" data-qty-action="decrease" aria-label="शिवस्मरण कमी करा">−</button>
+                <input type="number" id="qty-shivsmaran" class="qty-input" value="0" min="0" readonly aria-label="शिवस्मरण संख्या">
+                <button type="button" class="qty-btn" data-product="shivsmaran" data-qty-action="increase" aria-label="शिवस्मरण वाढवा">+</button>
+              </div>
+            </div>
+            <div class="checkout-product-row">
+              <img src="assets/images/Shambhusmaran portrait desk calendar mockup.png" alt="शंभूस्मरण">
+              <div><strong>शंभूस्मरण</strong><small>₹249 / प्रत</small></div>
+              <div class="quantity-control">
+                <button type="button" class="qty-btn" data-product="shambhusmaran" data-qty-action="decrease" aria-label="शंभूस्मरण कमी करा">−</button>
+                <input type="number" id="qty-shambhusmaran" class="qty-input" value="0" min="0" readonly aria-label="शंभूस्मरण संख्या">
+                <button type="button" class="qty-btn" data-product="shambhusmaran" data-qty-action="increase" aria-label="शंभूस्मरण वाढवा">+</button>
+              </div>
+            </div>
+            <div class="checkout-product-row checkout-combo-row">
+              <div class="checkout-combo-images" aria-hidden="true">
+                <img src="assets/images/Marathi portrait desk calendar mockup.png" alt="">
+                <img src="assets/images/Shambhusmaran portrait desk calendar mockup.png" alt="">
+              </div>
+              <div><strong>दोन्हींचा कॉम्बो</strong><small>₹479 / कॉम्बो</small></div>
+              <div class="quantity-control">
+                <button type="button" class="qty-btn" data-product="combo" data-qty-action="decrease" aria-label="कॉम्बो कमी करा">−</button>
+                <input type="number" id="qty-combo" class="qty-input" value="0" min="0" readonly aria-label="कॉम्बो संख्या">
+                <button type="button" class="qty-btn" data-product="combo" data-qty-action="increase" aria-label="कॉम्बो वाढवा">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-coupon">
+            <input type="text" id="coupon-code-input" class="form-control" autocomplete="off" placeholder="कूपन कोड">
+            <button type="button" id="btn-apply-coupon">लागू करा</button>
+            <button type="button" id="btn-remove-coupon" style="display:none">हटवा</button>
+          </div>
+          <div id="coupon-message" class="checkout-coupon-message" style="display:none"></div>
+
+          <div class="checkout-totals">
+            <div><span>निवड</span><strong id="summary-total-items">0 प्रत</strong></div>
+            <div><span>उपएकूण</span><span id="summary-subtotal">₹0</span></div>
+            <div id="summary-discount-row" style="display:none"><span>कूपन सवलत</span><strong id="summary-discount">− ₹0</strong></div>
+            <div><span>डिलिव्हरी शुल्क</span><span id="summary-shipping">₹30</span></div>
+            <div class="checkout-grand-total"><span>एकूण</span><strong id="summary-grand-total">₹0</strong></div>
+          </div>
+          <strong id="payment-payable-amount" hidden>₹0</strong>
+
+          <!-- <p class="checkout-shipping-note">महाराष्ट्रासाठी ₹३०; इतर सर्व राज्ये व केंद्रशासित प्रदेशांसाठी ₹५०.</p> -->
+
+          <label class="checkout-consent">
+            <input type="checkbox" id="consent-checkbox" required>
+            <span>मी दिलेली माहिती अचूक असल्याची खात्री देतो/देते आणि <a href="#" id="open-privacy-policy">गोपनीयता धोरण</a> मान्य करतो/करते.</span>
+          </label>
+
+          <button type="submit" class="btn btn-royal btn-block checkout-submit" id="btn-submit-order">
+            सुरक्षित पेमेंट करा ➔
+          </button>
+          <div class="checkout-trust">🔒 सुरक्षित पेमेंट · माहिती गोपनीय</div>
+        </div>
+      </aside>
+    </form>
+  </main>
+
+  <div class="modal-overlay" id="order-success-modal">
+    <div class="modal-card checkout-success-modal">
+      <button class="modal-close-btn" aria-label="Close">✕</button>
+      <div class="order-success-card">
+        <div class="success-icon-wrap">✓</div>
+        <h3 class="order-success-title">पेमेंट यशस्वी — ऑर्डर निश्चित!</h3>
+        <p>तुमचे ऑनलाइन पेमेंट पडताळले गेले आहे. ऑर्डर आणि पावतीचा तपशील खाली दिला आहे.</p>
+        <div class="order-id-badge" id="success-order-id"></div>
+        <div class="success-details-grid">
+          <div><span>नाव</span><strong id="success-cust-name"></strong></div>
+          <div><span>रक्कम</span><strong id="success-total-amount"></strong></div>
+          <div><span>डिलिव्हरी</span><strong id="success-delivery-city"></strong></div>
+          <div><span>पेमेंट</span><strong id="success-payment-status"></strong></div>
+        </div>
+        <p id="success-whatsapp-status"></p>
+        <div class="modal-action-row">
+          <button type="button" class="btn btn-secondary" id="btn-modal-invoice">इनव्हॉइस</button>
+          <button type="button" class="btn btn-royal" id="btn-modal-whatsapp">WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="privacy-policy-modal">
+    <div class="modal-card policy-modal-card">
+      <button class="modal-close-btn" aria-label="Close">✕</button>
+      <h3>गोपनीयता धोरण</h3>
+      <p>तुमची माहिती केवळ ऑर्डर, पेमेंट, डिलिव्हरी आणि इनव्हॉइससाठी वापरली जाते. ती अनधिकृत त्रयस्थ पक्षाला विकली किंवा शेअर केली जात नाही.</p>
+    </div>
+  </div>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="js/config.js?v=11"></script>
+  <script src="js/invoice.js?v=5"></script>
+  <script src="js/order.js?v=14"></script>
+  <script src="js/checkout.js?v=1"></script>
+</body>
+</html>

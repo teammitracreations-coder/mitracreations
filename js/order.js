@@ -8,23 +8,60 @@
  */
 
 const OrderManager = {
+  cartStorageKey: 'mitra_cart',
+
   state: {
     shivsmaranQty: 0,
     shambhusmaranQty: 0,
+    comboQty: 0,
     paymentStatus: 'Razorpay Online',
     subtotal: 0,
     discountAmount: 0,
     appliedCoupon: null,
-    shippingFee: null, // null = to be confirmed
+    shippingFee: 0,
     totalAmount: 0,
     lastSubmittedOrder: null
   },
 
   init: function() {
+    this.hydrateCart();
     this.bindInputs();
     this.bindCoupon();
     this.calculateTotals();
     this.setupFormSubmit();
+  },
+
+  hydrateCart: function() {
+    try {
+      const savedCart = JSON.parse(localStorage.getItem(this.cartStorageKey) || '{}');
+      this.state.shivsmaranQty = Math.max(0, parseInt(savedCart.shivsmaranQty, 10) || 0);
+      this.state.shambhusmaranQty = Math.max(0, parseInt(savedCart.shambhusmaranQty, 10) || 0);
+      this.state.comboQty = Math.max(0, parseInt(savedCart.comboQty, 10) || 0);
+    } catch (error) {
+      console.warn('Unable to restore cart:', error);
+    }
+
+    const quantities = {
+      shivsmaran: this.state.shivsmaranQty,
+      shambhusmaran: this.state.shambhusmaranQty,
+      combo: this.state.comboQty
+    };
+    Object.keys(quantities).forEach(key => {
+      const input = document.getElementById('qty-' + key);
+      if (input) input.value = quantities[key];
+    });
+  },
+
+  persistCart: function() {
+    try {
+      localStorage.setItem(this.cartStorageKey, JSON.stringify({
+        shivsmaranQty: this.state.shivsmaranQty,
+        shambhusmaranQty: this.state.shambhusmaranQty,
+        comboQty: this.state.comboQty
+      }));
+    } catch (error) {
+      console.warn('Unable to save cart:', error);
+    }
   },
 
   bindInputs: function() {
@@ -51,7 +88,7 @@ const OrderManager = {
     });
 
     // Direct input changes
-    ['shivsmaran', 'shambhusmaran'].forEach(key => {
+    ['shivsmaran', 'shambhusmaran', 'combo'].forEach(key => {
       const input = document.getElementById('qty-' + key);
       if (input) {
         input.addEventListener('change', function() {
@@ -63,50 +100,63 @@ const OrderManager = {
       }
     });
 
-    // Payment status radio
-    document.querySelectorAll('input[name="payment_status"]').forEach(radio => {
-      radio.addEventListener('change', function() {
-        self.state.paymentStatus = this.value;
-        self.updatePaymentUI(this.value);
+    const stateSelect = document.getElementById('cust-state');
+    if (stateSelect) {
+      stateSelect.addEventListener('change', function() {
+        self.calculateTotals();
+      });
+    }
+
+    // Purchase-first product cards: add one item without forcing a page jump.
+    document.querySelectorAll('[data-add-product]').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const productKey = this.getAttribute('data-add-product');
+        self.addProduct(productKey, this);
       });
     });
-    const checkedPayment = document.querySelector('input[name="payment_status"]:checked');
-    if (checkedPayment) {
-      self.state.paymentStatus = checkedPayment.value;
-      self.updatePaymentUI(checkedPayment.value);
-    }
-
-    // Quick order buttons from product cards
-    const addShivBtn = document.getElementById('btn-order-shivsmaran');
-    if (addShivBtn) {
-      addShivBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        self.setSelection(1, 0);
-        self.scrollToOrder();
-      });
-    }
-
-    const addShambhuBtn = document.getElementById('btn-order-shambhusmaran');
-    if (addShambhuBtn) {
-      addShambhuBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        self.setSelection(0, 1);
-        self.scrollToOrder();
-      });
-    }
   },
 
-  setSelection: function(shivQty, shambhuQty) {
+  setSelection: function(shivQty, shambhuQty, comboQty = 0) {
     this.state.shivsmaranQty = shivQty;
     this.state.shambhusmaranQty = shambhuQty;
+    this.state.comboQty = comboQty;
 
     const elShiv = document.getElementById('qty-shivsmaran');
     const elShambhu = document.getElementById('qty-shambhusmaran');
+    const elCombo = document.getElementById('qty-combo');
 
     if (elShiv) elShiv.value = shivQty;
     if (elShambhu) elShambhu.value = shambhuQty;
+    if (elCombo) elCombo.value = comboQty;
 
     this.calculateTotals();
+  },
+
+  addProduct: function(productKey, buttonEl) {
+    if (!['shivsmaran', 'shambhusmaran', 'combo'].includes(productKey)) return;
+
+    const stateKey = productKey + 'Qty';
+    const nextQty = (this.state[stateKey] || 0) + 1;
+    this.state[stateKey] = nextQty;
+
+    const inputEl = document.getElementById('qty-' + productKey);
+    if (inputEl) inputEl.value = nextQty;
+
+    this.calculateTotals();
+  },
+
+  updateProductCardCounts: function() {
+    ['shivsmaran', 'shambhusmaran', 'combo'].forEach(productKey => {
+      const qty = this.state[productKey + 'Qty'] || 0;
+      const addButton = document.querySelector('[data-add-product="' + productKey + '"]');
+      const quantityControl = document.querySelector('[data-card-qty="' + productKey + '"]');
+      const quantityInput = document.getElementById('qty-' + productKey);
+
+      if (quantityInput) quantityInput.value = qty;
+      if (addButton) addButton.hidden = qty > 0;
+      if (quantityControl) quantityControl.hidden = qty <= 0;
+    });
   },
 
   scrollToOrder: function() {
@@ -148,7 +198,7 @@ const OrderManager = {
         }
 
         self.state.appliedCoupon = coupon;
-        self.showCouponMessage(`✓ '${coupon.code}' कूपन लागू झाले! (${coupon.description})`, 'success');
+        self.showCouponMessage(`'${coupon.code}' कूपन लागू झाले! (${coupon.description})`, 'success');
         self.calculateTotals();
 
         if (removeBtn) removeBtn.style.display = 'inline-block';
@@ -181,15 +231,24 @@ const OrderManager = {
     }
   },
 
+  getShippingFee: function(stateName) {
+    const normalizedState = String(stateName || 'Maharashtra').trim().toLowerCase();
+    return normalizedState === 'maharashtra'
+      ? CONFIG.shipping.maharashtraFee
+      : CONFIG.shipping.otherStateFee;
+  },
+
   calculateTotals: function() {
     const shivQty = this.state.shivsmaranQty;
     const shambhuQty = this.state.shambhusmaranQty;
+    const comboQty = this.state.comboQty;
 
     const shivPrice = CONFIG.products.shivsmaran.price;
     const shambhuPrice = CONFIG.products.shambhusmaran.price;
+    const comboPrice = CONFIG.products.combo.price;
 
-    const totalItems = shivQty + shambhuQty;
-    const subtotal = (shivQty * shivPrice) + (shambhuQty * shambhuPrice);
+    const totalItems = shivQty + shambhuQty + (comboQty * 2);
+    const subtotal = (shivQty * shivPrice) + (shambhuQty * shambhuPrice) + (comboQty * comboPrice);
 
     // Calculate coupon discount
     let discount = 0;
@@ -208,18 +267,18 @@ const OrderManager = {
 
     const discountedSubtotal = Math.max(0, subtotal - discount);
 
-    // Shipping charges per Section 13:
-    // "Shipping charges may vary depending on the delivery location and order quantity. Where applicable, our team will confirm the shipping charges before final payment."
-    // Subtotal excludes shipping; shipping is to be confirmed by team.
-    let shipping = null; // null = to be confirmed by team
-
-    const totalAmount = discountedSubtotal;
+    const stateSelect = document.getElementById('cust-state');
+    const selectedState = stateSelect ? stateSelect.value : 'Maharashtra';
+    const shipping = totalItems > 0 ? this.getShippingFee(selectedState) : 0;
+    const totalAmount = discountedSubtotal + shipping;
 
     this.state.subtotal = subtotal;
     this.state.shippingFee = shipping;
     this.state.totalAmount = totalAmount;
 
+    this.persistCart();
     this.updateSummaryUI(subtotal, discount, shipping, totalAmount, totalItems);
+    this.updateProductCardCounts();
   },
 
   updateSummaryUI: function(subtotal, discount, shipping, totalAmount, totalItems) {
@@ -230,6 +289,15 @@ const OrderManager = {
     const summaryShippingEl = document.getElementById('summary-shipping');
     const summaryGrandTotalEl = document.getElementById('summary-grand-total');
     const stickyGrandTotalEl = document.getElementById('sticky-mobile-total');
+    const cartQuantity = this.state.shivsmaranQty + this.state.shambhusmaranQty + this.state.comboQty;
+
+    document.querySelectorAll('[data-cart-items]').forEach(el => {
+      el.textContent = cartQuantity;
+      el.hidden = cartQuantity === 0;
+    });
+    document.querySelectorAll('[data-cart-total]').forEach(el => {
+      el.textContent = '₹' + totalAmount;
+    });
 
     if (summaryItemsEl) summaryItemsEl.textContent = totalItems + ' प्रत';
     if (summarySubtotalEl) summarySubtotalEl.textContent = '₹' + subtotal;
@@ -244,18 +312,12 @@ const OrderManager = {
     }
     
     if (summaryShippingEl) {
-      if (totalItems === 0) {
-        summaryShippingEl.textContent = '—';
-      } else {
-        summaryShippingEl.textContent = 'पडताळणीनंतर निश्चित होईल';
-      }
+      summaryShippingEl.textContent = totalItems === 0 ? '—' : '₹' + shipping;
     }
 
     if (summaryGrandTotalEl) {
       if (totalItems === 0) {
         summaryGrandTotalEl.textContent = '₹०';
-      } else if (shipping === null) {
-        summaryGrandTotalEl.textContent = '₹' + totalAmount + ' + कुरिअर शुल्क';
       } else {
         summaryGrandTotalEl.textContent = '₹' + totalAmount;
       }
@@ -272,19 +334,9 @@ const OrderManager = {
   },
 
   updatePaymentUI: function(selectedMethod) {
-    const manualSection = document.getElementById('upi-manual-section');
     const submitBtn = document.getElementById('btn-submit-order');
-
-    if (manualSection) {
-      manualSection.style.display = selectedMethod === 'Paid — Verification Pending' ? 'block' : 'none';
-    }
-
     if (submitBtn) {
-      if (selectedMethod === 'Razorpay Online') {
-        submitBtn.innerHTML = '💳 पेमेंट करा व ऑर्डर नोंदवा (Pay with Razorpay) ➔';
-      } else {
-        submitBtn.innerHTML = 'ऑर्डर नोंदवा (Submit Order) ➔';
-      }
+      submitBtn.innerHTML = '💳 सुरक्षित ऑनलाइन पेमेंट करा ➔';
     }
   },
 
@@ -296,7 +348,7 @@ const OrderManager = {
     form.addEventListener('submit', async function(e) {
       e.preventDefault();
 
-      const totalItems = self.state.shivsmaranQty + self.state.shambhusmaranQty;
+      const totalItems = self.state.shivsmaranQty + self.state.shambhusmaranQty + (self.state.comboQty * 2);
       if (totalItems <= 0) {
         alert('कृपया ऑर्डर करण्यासाठी किमान १ दिनदर्शिका निवडा.');
         return;
@@ -316,15 +368,19 @@ const OrderManager = {
       const email = document.getElementById('cust-email') ? document.getElementById('cust-email').value.trim() : '';
       const address = document.getElementById('cust-address').value.trim();
       const city = document.getElementById('cust-city').value.trim();
+      const district = document.getElementById('cust-district') ? document.getElementById('cust-district').value.trim() : '';
       const state = document.getElementById('cust-state').value.trim() || 'Maharashtra';
       const pincode = document.getElementById('cust-pincode').value.trim();
       const deliveryPref = document.getElementById('cust-delivery-pref') ? document.getElementById('cust-delivery-pref').value : 'Courier';
       const notes = document.getElementById('cust-notes') ? document.getElementById('cust-notes').value.trim() : '';
-      const utrNumber = document.getElementById('cust-utr') ? document.getElementById('cust-utr').value.trim() : '';
 
-      // Get payment status
-      const paymentStatusRadio = document.querySelector('input[name="payment_status"]:checked');
-      const paymentStatus = paymentStatusRadio ? paymentStatusRadio.value : 'Not Paid Yet';
+      const paymentStatus = 'Razorpay Online';
+
+      if (!district) {
+        alert('कृपया जिल्हा प्रविष्ट करा.');
+        document.getElementById('cust-district').focus();
+        return;
+      }
 
       // Validate Phone
       const cleanPhone = phone.replace(/[^0-9]/g, '');
@@ -361,21 +417,24 @@ const OrderManager = {
         email: email,
         address: address,
         city: city,
+        district: district,
         state: state,
         pincode: cleanPincode,
         deliveryPreference: deliveryPref,
         shivsmaranQty: self.state.shivsmaranQty,
         shambhusmaranQty: self.state.shambhusmaranQty,
+        comboQty: self.state.comboQty,
         totalItems: totalItems,
         subtotal: self.state.subtotal,
         appliedCoupon: self.state.appliedCoupon ? self.state.appliedCoupon.code : 'None',
         discountAmount: self.state.discountAmount,
-        shippingStatus: self.state.shippingFee === null ? 'पडताळणीनंतर निश्चित होईल' : '₹' + self.state.shippingFee,
+        shippingFee: self.state.shippingFee,
+        shippingStatus: '₹' + self.state.shippingFee,
         totalAmount: self.state.totalAmount,
         paymentStatus: paymentStatus,
-        utrNumber: utrNumber || 'N/A',
+        utrNumber: 'N/A',
         notes: notes,
-        orderStatus: 'New Order'
+        orderStatus: 'Paid & Confirmed'
       };
 
       // Disable button
@@ -390,34 +449,67 @@ const OrderManager = {
       };
 
       try {
-        if (paymentStatus === 'Razorpay Online') {
-          await self.startRazorpayCheckout(orderData, form, resetSubmitButton);
-          return;
-        }
-
-        await self.finalizeOrder(orderData, form);
+        await self.startRazorpayCheckout(orderData, form, resetSubmitButton);
       } catch (err) {
         console.error('Order processing error:', err);
-        alert('A technical issue occurred. You can submit your order directly via WhatsApp.');
-        self.openWhatsAppOrder(orderData);
-      } finally {
-        if (paymentStatus !== 'Razorpay Online') {
-          resetSubmitButton();
-        }
+        alert('पेमेंट पूर्ण झाले नाही. कृपया पुन्हा प्रयत्न करा. कोणतीही ऑर्डर नोंदवली गेलेली नाही.');
+        resetSubmitButton();
       }
     });
   },
 
+  buildGoogleSheetsPayload: function(orderData) {
+    const comboQty = Number(orderData.comboQty) || 0;
+    const shivQty = Number(orderData.shivsmaranQty) || 0;
+    const shambhuQty = Number(orderData.shambhusmaranQty) || 0;
+    const district = String(orderData.district || '').trim();
+    const cityWithDistrict = district
+      ? `${orderData.city}, ${district}`
+      : orderData.city;
+
+    const metaNotes = [];
+    if (comboQty > 0) {
+      const comboPrice = (CONFIG.products && CONFIG.products.combo && CONFIG.products.combo.price) || 479;
+      metaNotes.push(`Combo x${comboQty} (₹${comboQty * comboPrice})`);
+    }
+    if (district) {
+      metaNotes.push(`District: ${district}`);
+    }
+    if (orderData.shippingFee !== undefined && orderData.shippingFee !== null) {
+      metaNotes.push(`Delivery: ₹${orderData.shippingFee}`);
+    }
+    const combinedNotes = [orderData.notes, metaNotes.length ? `[${metaNotes.join(' | ')}]` : '']
+      .filter(Boolean)
+      .join(' ');
+
+    return {
+      ...orderData,
+      rawCity: orderData.city,
+      city: cityWithDistrict,
+      rawShivsmaranQty: shivQty,
+      rawShambhusmaranQty: shambhuQty,
+      shivsmaranQty: shivQty + comboQty,
+      shambhusmaranQty: shambhuQty + comboQty,
+      includesComboInItemQty: comboQty > 0,
+      notes: combinedNotes
+    };
+  },
+
   finalizeOrder: async function(orderData, form) {
+    if (!orderData.paymentVerified || orderData.paymentStatus !== 'Paid — Razorpay Verified' || !orderData.razorpayPaymentId) {
+      throw new Error('Verified online payment is required before order finalization');
+    }
+
     this.saveOrderLocally(orderData);
 
     if (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && CONFIG.googleSheets.webhookUrl.trim() !== '') {
       try {
+        const sheetsPayload = this.buildGoogleSheetsPayload(orderData);
         await fetch(CONFIG.googleSheets.webhookUrl.trim(), {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderData)
+          body: JSON.stringify(sheetsPayload)
         });
       } catch (netErr) {
         console.warn('Google Sheets submission note:', netErr);
@@ -436,37 +528,32 @@ const OrderManager = {
     }
 
     form.reset();
-    this.setSelection(0, 0);
+    this.setSelection(0, 0, 0);
 
-    const checkedPayment = document.querySelector('input[name="payment_status"]:checked');
-    if (checkedPayment) {
-      this.state.paymentStatus = checkedPayment.value;
-      this.updatePaymentUI(checkedPayment.value);
-    }
+    this.state.paymentStatus = 'Razorpay Online';
   },
 
   startRazorpayCheckout: async function(orderData, form, onCompleteOrCancel) {
     const rzpConfig = CONFIG.payment && CONFIG.payment.razorpay;
 
     if (!rzpConfig || !rzpConfig.enabled || typeof window.Razorpay === 'undefined') {
-      alert('Razorpay Checkout सध्या उपलब्ध नाही. कृपया UPI QR किंवा Pay Later निवडा.');
+      alert('ऑनलाइन पेमेंट सध्या उपलब्ध नाही. कोणतीही ऑर्डर नोंदवली गेलेली नाही. कृपया पुन्हा प्रयत्न करा.');
       onCompleteOrCancel();
       return;
     }
 
     try {
-      const amountInPaise = Math.round(orderData.totalAmount * 100);
-
       const createResp = await fetch(rzpConfig.createOrderEndpoint || '/api/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount: amountInPaise,
           currency: 'INR',
           receipt: orderData.orderId,
           shivsmaranQty: orderData.shivsmaranQty,
           shambhusmaranQty: orderData.shambhusmaranQty,
-          couponCode: orderData.appliedCoupon !== 'None' ? orderData.appliedCoupon : ''
+          comboQty: orderData.comboQty,
+          couponCode: orderData.appliedCoupon !== 'None' ? orderData.appliedCoupon : '',
+          state: orderData.state
         })
       });
 
@@ -566,7 +653,8 @@ const OrderManager = {
         },
         notes: {
           internalOrderId: orderData.orderId,
-          city: orderData.city
+          city: orderData.city,
+          district: orderData.district
         },
         theme: {
           color: rzpConfig.themeColor || '#681D24'
@@ -587,7 +675,12 @@ const OrderManager = {
               body: JSON.stringify({
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature
+                razorpay_signature: response.razorpay_signature,
+                shivsmaranQty: orderData.shivsmaranQty,
+                shambhusmaranQty: orderData.shambhusmaranQty,
+                comboQty: orderData.comboQty,
+                couponCode: orderData.appliedCoupon !== 'None' ? orderData.appliedCoupon : '',
+                state: orderData.state
               })
             });
             const verifyData = await verifyResp.json();
@@ -600,6 +693,17 @@ const OrderManager = {
 
             orderData.paymentStatus = 'Paid — Razorpay Verified';
             orderData.utrNumber = response.razorpay_payment_id;
+            orderData.razorpayOrderId = response.razorpay_order_id;
+            orderData.razorpayPaymentId = response.razorpay_payment_id;
+            orderData.razorpaySignature = response.razorpay_signature;
+            orderData.paymentVerified = true;
+            if (verifyData.totals) {
+              orderData.subtotal = verifyData.totals.subtotal;
+              orderData.discountAmount = verifyData.totals.discountAmount;
+              orderData.shippingFee = verifyData.totals.shippingFee;
+              orderData.shippingStatus = '₹' + verifyData.totals.shippingFee;
+              orderData.totalAmount = verifyData.totals.totalAmount;
+            }
             await self.finalizeOrder(orderData, form);
           } catch (verifyErr) {
             console.error('Razorpay verify error:', verifyErr);
@@ -706,6 +810,7 @@ const OrderManager = {
     let itemsText = '';
     if (order.shivsmaranQty > 0) itemsText += '• शिवस्मरण: ' + order.shivsmaranQty + ' प्रत\n';
     if (order.shambhusmaranQty > 0) itemsText += '• शंभूस्मरण: ' + order.shambhusmaranQty + ' प्रत\n';
+    if (order.comboQty > 0) itemsText += '• शिवस्मरण + शंभूस्मरण कॉम्बो: ' + order.comboQty + ' सेट\n';
 
     let discountText = '';
     if (order.discountAmount > 0) {
@@ -721,17 +826,17 @@ const OrderManager = {
       '*निवडलेली दिनदर्शिका:*\n' + itemsText +
       '*दिनदर्शिका मूल्य:* ₹' + order.subtotal + '\n' +
       discountText +
-      '*एकूण देय रक्कम:* ₹' + order.totalAmount + ' + कुरिअर शुल्क\n' +
-      '*डिलिव्हरी शुल्क:* ' + order.shippingStatus + '\n' +
+      '*डिलिव्हरी शुल्क:* ₹' + order.shippingFee + '\n' +
+      '*एकूण भरलेली रक्कम:* ₹' + order.totalAmount + '\n' +
       '*पेमेंट स्थिती:* ' + order.paymentStatus + '\n' +
       (order.utrNumber !== 'N/A' ? '*UTR / संदर्भ क्र.:* ' + order.utrNumber + '\n' : '') +
       '————————————\n' +
       '*पत्ता:*\n' +
       order.address + '\n' +
-      order.city + ', ' + order.state + ' — ' + order.pincode + '\n' +
+      order.city + ', ' + order.district + ', ' + order.state + ' — ' + order.pincode + '\n' +
       (order.notes ? '*विशेष सूचना:* ' + order.notes + '\n' : '') +
       '————————————\n' +
-      'कृपया माझी ऑर्डर कन्फर्म करावी. धन्यवाद!';
+      'ऑनलाइन पेमेंट यशस्वी झाले असून ऑर्डर निश्चित झाली आहे. धन्यवाद!';
   },
 
   openWhatsAppOrder: function(order) {
@@ -748,7 +853,7 @@ const OrderManager = {
     document.getElementById('success-order-id').textContent = order.orderId;
     document.getElementById('success-cust-name').textContent = order.name;
     document.getElementById('success-total-amount').textContent = '₹' + order.totalAmount;
-    document.getElementById('success-delivery-city').textContent = order.city + ', ' + order.pincode;
+    document.getElementById('success-delivery-city').textContent = order.city + ', ' + order.district + ' — ' + order.pincode;
 
     const paymentStatusEl = document.getElementById('success-payment-status');
     if (paymentStatusEl) {

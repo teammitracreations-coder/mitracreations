@@ -52,9 +52,10 @@ const CONFIG = {
   },
 
   shipping: {
-    standardFee: null, // To be confirmed by team based on location and quantity
-    policyNotice: "Shipping charges may vary depending on the delivery location and order quantity. Where applicable, our team will confirm the shipping charges before final payment.",
-    policyNoticeMarathi: "डिलिव्हरीचे ठिकाण व दिनदर्शिकांच्या संख्येनुसार कुरिअर शुल्क बदलू शकते. अंतिम पेमेंटपूर्वी आमची टीम आपल्याशी संपर्क साधून कुरिअर शुल्काची माहिती देईल."
+    maharashtraFee: 30,
+    otherStateFee: 50,
+    policyNotice: "Delivery charges are ₹30 within Maharashtra and ₹50 for all other Indian states and Union Territories.",
+    policyNoticeMarathi: "महाराष्ट्रासाठी डिलिव्हरी शुल्क ₹३० आणि इतर सर्व राज्ये व केंद्रशासित प्रदेशांसाठी ₹५० आहे."
   },
 
   coupons: {
@@ -69,7 +70,7 @@ const CONFIG = {
       type: "flat",
       value: 50,
       minSubtotal: 249,
-      description: "₹५० थेट सवलत (₹50 Flat Off)"
+      description: "₹50 Flat Off"
     },
     "SHAMBHU15": {
       code: "SHAMBHU15",
@@ -83,19 +84,30 @@ const CONFIG = {
     shivsmaran: {
       id: "shivsmaran",
       name: "शिवस्मरण | SHIVSMARAN",
-      englishName: "Shivsmaran Wall Calendar",
+      englishName: "Shivsmaran Desk Calendar",
+      originalPrice: 400,
       price: 249,
-      coverImage: "assets/images/shivsmaran-cover.jpg",
+      coverImage: "assets/images/Marathi portrait desk calendar mockup.png",
       description: "छत्रपती शिवाजी महाराजांचे कार्य, विचार आणि स्वराज्याच्या प्रेरणादायी इतिहासाचे स्मरण करून देणारी दिनदर्शिका."
     },
 
     shambhusmaran: {
       id: "shambhusmaran",
       name: "शंभूस्मरण | SHAMBHUSMARAN",
-      englishName: "Shambhusmaran Wall Calendar",
+      englishName: "Shambhusmaran Desk Calendar",
+      originalPrice: 400,
       price: 249,
-      coverImage: "assets/images/shambhusmaran-cover.jpg",
+      coverImage: "assets/images/Shambhusmaran portrait desk calendar mockup.png",
       description: "छत्रपती संभाजी महाराजांचे शौर्य, स्वाभिमान आणि प्रेरणादायी इतिहास जपणारी दिनदर्शिका."
+    },
+
+    combo: {
+      id: "combo",
+      name: "शिवस्मरण + शंभूस्मरण कॉम्बो",
+      englishName: "Shivsmaran + Shambhusmaran Combo",
+      originalPrice: 800,
+      price: 479,
+      description: "शिवस्मरण आणि शंभूस्मरण या दोन्ही टेबल दिनदर्शिकांचा कॉम्बो."
     }
   }
 };

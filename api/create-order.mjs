@@ -8,13 +8,17 @@ import { handleOptions, jsonResponse, parseJsonBody } from "./_utils.mjs";
 
 function computeAmountInPaise(body) {
   const hasQuantities =
-    body.shivsmaranQty !== undefined || body.shambhusmaranQty !== undefined;
+    body.shivsmaranQty !== undefined ||
+    body.shambhusmaranQty !== undefined ||
+    body.comboQty !== undefined;
 
   if (hasQuantities) {
     const { totalAmount } = computeOrderTotals({
       shivsmaranQty: body.shivsmaranQty,
       shambhusmaranQty: body.shambhusmaranQty,
-      couponCode: body.couponCode
+      comboQty: body.comboQty,
+      couponCode: body.couponCode,
+      state: body.state
     });
     return totalAmount > 0 ? totalAmount * 100 : 0;
   }
@@ -65,7 +69,8 @@ export async function POST(request) {
         receipt,
         notes: {
           receipt,
-          source: "mitracreations"
+          source: "mitracreations",
+          delivery_state: String(body.state || "Maharashtra").slice(0, 50)
         }
       })
     });
@@ -85,7 +90,8 @@ export async function POST(request) {
       order_id: rzpData.id,
       amount: rzpData.amount,
       currency: rzpData.currency,
-      key_id: keyId
+      key_id: keyId,
+      total_amount: amountInPaise / 100
     });
   } catch (err) {
     console.error("Razorpay order creation error:", err);

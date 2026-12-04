@@ -15,11 +15,11 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/style.css?v=6">
-  <link rel="stylesheet" href="css/components.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=33">
+  <link rel="stylesheet" href="css/components.css?v=29">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/images/logo.png">
@@ -39,17 +39,18 @@
           <li><a href="#home" class="nav-link">मुख्यपृष्ठ</a></li>
           <li><a href="#about" class="nav-link">आमच्याविषयी</a></li>
           <li><a href="#calendars" class="nav-link">आमची दिनदर्शिका</a></li>
-          <li><a href="#how-to-order" class="nav-link">ऑर्डर कशी करावी?</a></li>
-          <li><a href="#shipping-policy" class="nav-link">डिलिव्हरी</a></li>
-          <li><a href="#faq" class="nav-link">FAQ</a></li>
           <li><a href="#contact" class="nav-link">संपर्क</a></li>
         </ul>
       </nav>
 
       <!-- Nav Actions -->
       <div class="nav-actions">
-        <a href="#order-now" class="btn btn-royal btn-sm">आत्ताच ऑर्डर करा ➔</a>
-        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle Navigation">☰</button>
+        <a href="checkout.html" class="btn btn-royal btn-sm checkout-nav-btn">चेकआउट <span class="cart-count-badge" data-cart-items hidden>0</span> ➔</a>
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="मेनू उघडा" aria-expanded="false" aria-controls="nav-links">
+          <svg class="hamburger-icon" aria-hidden="true" viewBox="0 0 28 22" width="28" height="22">
+            <path d="M2 2H26M2 11H26M2 20H26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
@@ -57,6 +58,38 @@
   <!-- SECTION 2: HERO SECTION -->
   <section class="hero-section" id="home">
     <div class="hero-ornament-top"></div>
+    <img
+      class="hero-editorial-bg"
+      src="assets/images/Marathi heritage desk calendars.png"
+      alt="लाकडी पृष्ठभूमीवर शिवस्मरण आणि शंभूस्मरण मराठी टेबल दिनदर्शिका"
+      width="1672"
+      height="909"
+      fetchpriority="high">
+
+    <!-- Focused product showcase -->
+    <div class="mobile-hero-stage">
+      <a class="mobile-hero-media" href="#calendars" aria-label="शिवस्मरण आणि शंभूस्मरण दिनदर्शिका पहा">
+        <img src="assets/images/mobile-hero-calendars.jpg" alt="शिवस्मरण आणि शंभूस्मरण टेबल दिनदर्शिका" width="1200" height="900" fetchpriority="high">
+      </a>
+      <div class="mobile-hero-copy">
+        <p class="mobile-hero-kicker">शिवशंभूंचा इतिहास, आपल्या घरी</p>
+        <h1><span>मराठमोळी</span><span>दिनदर्शिका</span></h1>
+        <p class="desktop-hero-summary">
+          <strong>शिवस्मरण</strong> आणि <strong>शंभूस्मरण</strong> — इतिहास, प्रेरणा आणि मराठमोळ्या अभिमानाची वर्षभर सोबत.
+        </p>
+        <div class="desktop-hero-actions">
+          <a href="#calendars" class="btn hero-btn-light">दिनदर्शिका पहा</a>
+          <a href="checkout.html" class="btn hero-btn-dark">चेकआउट <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="desktop-hero-trust" aria-label="दिनदर्शिका वैशिष्ट्ये">
+          <span>✓ ऐतिहासिक संदर्भ</span>
+          <span>✓ दर्जेदार मुद्रण</span>
+          <span>✓ सुरक्षित पॅकिंग</span>
+        </div>
+      </div>
+
+    </div>
+
     <div class="container hero-grid">
       <div class="hero-content">
         
@@ -75,19 +108,19 @@
         
         <div class="hero-cta-group">
           <a href="#calendars" class="btn btn-secondary">दिनदर्शिका पहा</a>
-          <a href="#order-now" class="btn btn-royal">आत्ताच ऑर्डर करा ➔</a>
+          <a href="checkout.html" class="btn btn-royal">चेकआउट करा ➔</a>
         </div>
       </div>
 
       <!-- Hero Visual -->
       <div class="hero-visual-deck">
         <div class="hero-showcase-container">
-          <div class="hero-main-cover" onclick="openLightbox('assets/images/shivsmaran-cover.jpg', 'शिवस्मरण दिनदर्शिका (मुखपृष्ठ)', 'छत्रपती शिवाजी महाराज जीवनगौरव')">
-            <img src="assets/images/shivsmaran-cover.jpg" alt="शिवस्मरण दिनदर्शिका मुखपृष्ठ" class="hero-cover-img hero-cover-1">
+          <div class="hero-main-cover" onclick="openLightbox('assets/images/Marathi portrait desk calendar mockup.png', 'शिवस्मरण डेस्क दिनदर्शिका', 'छत्रपती शिवाजी महाराज जीवनगौरव')">
+            <img src="assets/images/Marathi portrait desk calendar mockup.png" alt="शिवस्मरण पॉर्ट्रेट डेस्क दिनदर्शिका" class="hero-cover-img hero-cover-1" width="1024" height="1536" fetchpriority="high">
             <span class="hero-img-badge">शिवस्मरण मुखपृष्ठ</span>
           </div>
-          <div class="hero-main-cover" onclick="openLightbox('assets/images/shambhusmaran-cover.jpg', 'शंभूस्मरण दिनदर्शिका (मुखपृष्ठ)', 'छत्रपती संभाजी महाराज जीवनगौरव')">
-            <img src="assets/images/shambhusmaran-cover.jpg" alt="शंभूस्मरण दिनदर्शिका मुखपृष्ठ" class="hero-cover-img hero-cover-2">
+          <div class="hero-main-cover" onclick="openLightbox('assets/images/Shambhusmaran portrait desk calendar mockup.png', 'शंभूस्मरण डेस्क दिनदर्शिका', 'छत्रपती संभाजी महाराज जीवनगौरव')">
+            <img src="assets/images/Shambhusmaran portrait desk calendar mockup.png" alt="शंभूस्मरण पॉर्ट्रेट डेस्क दिनदर्शिका" class="hero-cover-img hero-cover-2" width="1024" height="1536" fetchpriority="high">
             <span class="hero-img-badge">शंभूस्मरण मुखपृष्ठ</span>
           </div>
         </div>
@@ -107,12 +140,14 @@
     </div>
   </section>
 
+  <div class="heritage-divider" aria-hidden="true"></div>
+
   <!-- SECTION 3: ABOUT MITRA CREATIONS -->
   <section class="section" id="about">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag">उद्दिष्ट व विचार</span>
-        <h2 class="section-title">आमच्याविषयी (About Mitra Creations)</h2>
+        <!-- <span class="section-tag">उद्दिष्ट व विचार</span> -->
+        <h2 class="section-title">इतिहासाशी नातं जपणारी निर्मिती</h2>
         <div class="royal-divider">
           <div class="line"></div>
           <div class="diamond"></div>
@@ -120,268 +155,190 @@
         </div>
       </div>
 
-      <div class="about-content-wrap">
-        <div class="about-quote-box">
+      <div class="about-editorial">
+        <div class="about-intro-row">
+          <figure class="about-artwork">
+            <img
+              src="assets/images/shivaji-sambhaji-desk-calendars-table.png"
+              width="1448"
+              height="1086"
+              loading="lazy"
+              decoding="async"
+              alt="लाकडी टेबलावर ठेवलेल्या शिवस्मरण आणि शंभूस्मरण या दोन्ही मराठी डेस्क दिनदर्शिका"
+            >
+          </figure>
+
+          <div class="about-opening">
+            <span class="about-opening-mark" aria-hidden="true">“</span>
+            <p>
+              महाराजांचा एखादा प्रसंग वाचताना अंगावर शहारा येतो, त्यांच्या संघर्षाची जाणीव झाली की मन भरून येतं आणि त्यांच्या विचारांतून आजही जगण्याची दिशा मिळते. छत्रपती शिवाजी महाराज आणि छत्रपती संभाजी महाराज यांच्याविषयीचं हेच प्रेम आणि आदर आमच्या कामामागची प्रेरणा आहे. या भावनेला कल्पकतेची जोड देत ‘मित्र क्रिएशन्स’च्या माध्यमातून काहीतरी अर्थपूर्ण घडवावं, असं आम्हाला वाटलं.
+            </p>
+          </div>
+        </div>
+
+        <div class="about-story-copy">
           <p>
-            "इतिहास केवळ वाचण्याची गोष्ट नाही, तर तो जगण्याची आणि पुढील पिढीपर्यंत पोहोचवण्याची प्रेरणा आहे. याच विचारातून मित्र क्रिएशन्सचा हा छोटासा उपक्रम."
+            त्यातूनच ‘शिवस्मरण’ आणि ‘शंभुस्मरण’ या टेबल दिनदर्शिका साकारल्या. थोरल्या महाराजांनी उभं केलेलं स्वराज्य, रयतेविषयीची त्यांची आस्था, दूरदृष्टी आणि शंभूराजांनी दाखवलेलं शौर्य, विद्वत्ता व स्वराज्याप्रतीची निष्ठा... या सगळ्याची ओळख प्रत्येक घरात पोहोचावी, हा आमचा हेतू. रोज तारीख पाहताना महाराजांच्या आयुष्यातला एखादा प्रसंगही वाचला जावा आणि त्यातून काहीतरी मनात रुजावं, अशी आमची इच्छा आहे.
+          </p>
+          <p>
+            या दिनदर्शिकेतील प्रत्येक पानामागे अनेक तासांचं वाचन, अभ्यास आणि मेहनत आहे. ऐतिहासिक प्रसंगांची निवड, त्यांच्याशी संबंधित तिथींची पडताळणी, माहितीची मांडणी आणि प्रसंगाला साजेशी चित्ररचना... प्रत्येक गोष्टीवर आम्ही मनापासून काम केलं आहे. माहिती शक्य तितकी अचूक, सोप्या भाषेत आणि वाचकाला समजेल अशा स्वरूपात देण्याची काळजी घेतली आहे.
+          </p>
+          <p>
+            आपल्या इतिहासासोबतच मराठी महिने आणि तिथींशी असलेलं नातंही जपावं, म्हणून या दिनदर्शिकांचा प्रवास गुढीपाडव्यापासून सुरू होतो. चैत्र ते फाल्गुन असे मराठी महिने, अमावास्येला होणारी प्रत्येक महिन्याची सांगता आणि सोबत दैनंदिन सोयीसाठी इंग्रजी तारखा, असं यांचं स्वरूप आहे.
+          </p>
+          <p>
+            आमच्या या प्रयत्नातून महाराजांच्या कार्याविषयीचं कुतूहल वाढलं, मराठी तिथींची नव्याने ओळख झाली किंवा घरात इतिहासावर एखादा संवाद सुरू झाला, तरी आमच्या मेहनतीचं सार्थक झालं असं आम्हाला वाटेल.
           </p>
         </div>
-        
-        <div class="about-text-block">
-          <p>
-            मित्र क्रिएशन्स हा मराठी इतिहास, संस्कृती आणि परंपरेचा गौरव जपण्याच्या विचारातून सुरू झालेला एक छोटासा उपक्रम आहे.
-          </p>
-          <p>
-            छत्रपती शिवाजी महाराज आणि छत्रपती संभाजी महाराज यांचे कार्य, विचार आणि प्रेरणादायी इतिहास नव्या पिढीपर्यंत पोहोचावा, या भावनेतून आम्ही शिवस्मरण आणि शंभूस्मरण या दिनदर्शिकांची निर्मिती केली आहे.
-          </p>
-          <p>
-            इतिहासाचा अभिमान प्रत्येक घरापर्यंत पोहोचवण्याचा आमचा हा एक प्रामाणिक प्रयत्न आहे.
-          </p>
+
+        <div class="about-signoff">
+          <span class="about-signoff-line" aria-hidden="true"></span>
+          <p>महाराजांवरील प्रेमातून, आपला वारसा जपण्याच्या ओढीतून... <strong>मित्र क्रिएशन्स.</strong></p>
+          <span class="about-signoff-line" aria-hidden="true"></span>
         </div>
       </div>
     </div>
   </section>
+
+  <div class="heritage-divider" aria-hidden="true"></div>
 
   <!-- SECTION 4: OUR CALENDARS / PRODUCT SHOWCASE -->
   <section class="section section-bg-alt" id="calendars">
     <div class="container">
       <div class="section-header">
         <span class="section-tag">निर्मिती दर्शन</span>
-        <h2 class="section-title">आमची दिनदर्शिका (Our Calendars)</h2>
+        <h2 class="section-title">तुमची दिनदर्शिका निवडा</h2>
         <div class="royal-divider">
           <div class="line"></div>
           <div class="diamond"></div>
           <div class="line"></div>
         </div>
       </div>
+
+      <p class="product-scroll-hint">तिन्ही पर्याय पाहण्यासाठी स्वाइप करा <span aria-hidden="true">→</span>
+      </p>
 
       <!-- Products Grid -->
       <div class="products-grid">
         
         <!-- Product 1: Shivsmaran -->
-        <div class="product-card" id="shivsmaran">
+        <article class="product-card shop-product-card" id="shivsmaran">
           <div class="product-card-header">
-            <div class="product-image-wrap" onclick="openLightbox('assets/images/shivsmaran-cover.jpg', 'शिवस्मरण दिनदर्शिका (मुखपृष्ठ)', 'छत्रपती शिवाजी महाराज गौरव दिनदर्शिका')">
-              <img src="assets/images/shivsmaran-cover.jpg" alt="शिवस्मरण दिनदर्शिका मुखपृष्ठ" id="shivsmaran-main-img">
-              <button class="preview-zoom-btn" title="फोटो मोठा करून पहा">🔍</button>
+            <div class="product-image-wrap">
+              <img src="assets/images/Marathi portrait desk calendar mockup.png" alt="शिवस्मरण डेस्क दिनदर्शिका" width="1024" height="1536" loading="lazy">
             </div>
-            <!-- Product Gallery Thumbnails -->
-            <div class="product-thumbnails-row">
-              <div class="product-thumb-item active" onclick="swapProductImage('shivsmaran', 'assets/images/shivsmaran-cover.jpg', 'शिवस्मरण दिनदर्शिका (मुखपृष्ठ)', 'छत्रपती शिवाजी महाराज गौरव दिनदर्शिका', this)">
-                <img src="assets/images/shivsmaran-cover.jpg" alt="मुखपृष्ठ">
-                <span>मुखपृष्ठ</span>
-              </div>
-              <div class="product-thumb-item" onclick="swapProductImage('shivsmaran', 'assets/images/shivsmaran-preview1.jpg', 'शिवस्मरण — माघ महिना पान', 'तानाजी मालुसरे, शंभूराजे व सिंहगड प्रसंग, अस्सल पंचांग व तिथी', this)">
-                <img src="assets/images/shivsmaran-preview1.jpg" alt="माघ महिना पान">
-                <span>माघ महिना</span>
-              </div>
-            </div>
+            <!-- <button type="button" class="product-3d-control" aria-label="शिवस्मरण दिनदर्शिकेचे त्रिमितीय पूर्वदृश्य पाहा">↻ <span>3D दृश्य</span></button> -->
           </div>
           <div class="product-card-body">
-            <div class="product-title-group">
-              <h3 class="product-card-title">शिवस्मरण दिनदर्शिका</h3>
-              <span class="product-card-subtitle">छत्रपती शिवाजी महाराज जीवनगौरव | Shivsmaran</span>
-            </div>
-            <p class="product-card-desc">
-              छत्रपती शिवाजी महाराजांचे कार्य, विचार आणि स्वराज्याच्या प्रेरणादायी इतिहासाचे स्मरण करून देणारी दिनदर्शिका. प्रत्येक महिन्यात ऐतिहासिक प्रसंग, अस्सल शिवशक व पंचांग तिथी रचना.
-            </p>
-
-            <div class="product-pricing-row">
-              <div class="price-box">
-                <span class="price-current">मूल्य: ₹२४९</span>
+            <h3 class="product-card-title">शिवस्मरण दिनदर्शिका</h3>
+            <p class="product-card-detail">मराठी तिथींसह ऐतिहासिक संदर्भ</p>
+            <div class="shop-price" aria-label="मूळ किंमत चारशे रुपये; सवलतीची किंमत दोनशे एकोणपन्नास रुपये">
+              <div class="shop-price-meta">
+                <del>₹400</del>
+                <span class="discount-badge">38% OFF</span>
+              </div>
+              <div class="shop-price-current">
+                <strong><span class="price-currency">₹</span>249</strong>
               </div>
             </div>
-
-            <button class="btn btn-royal btn-block" id="btn-order-shivsmaran">
-              ही दिनदर्शिका निवडा ➔
-            </button>
+            <div class="product-cart-action">
+              <button class="btn btn-royal btn-block add-cart-btn" id="btn-order-shivsmaran" data-add-product="shivsmaran">
+                <span>कार्टमध्ये जोडा</span><span aria-hidden="true">+</span>
+              </button>
+              <div class="product-card-qty" data-card-qty="shivsmaran" hidden>
+                <button type="button" data-product="shivsmaran" data-qty-action="decrease" aria-label="शिवस्मरण संख्या कमी करा">−</button>
+                <input type="number" id="qty-shivsmaran" value="0" min="0" readonly aria-label="शिवस्मरण संख्या">
+                <button type="button" data-product="shivsmaran" data-qty-action="increase" aria-label="शिवस्मरण संख्या वाढवा">+</button>
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
 
         <!-- Product 2: Shambhusmaran -->
-        <div class="product-card" id="shambhusmaran">
+        <article class="product-card shop-product-card" id="shambhusmaran">
           <div class="product-card-header">
-            <div class="product-image-wrap" onclick="openLightbox('assets/images/shambhusmaran-cover.jpg', 'शंभूस्मरण दिनदर्शिका (मुखपृष्ठ)', 'छत्रपती संभाजी महाराज गौरव दिनदर्शिका')">
-              <img src="assets/images/shambhusmaran-cover.jpg" alt="शंभूस्मरण दिनदर्शिका मुखपृष्ठ" id="shambhusmaran-main-img">
-              <button class="preview-zoom-btn" title="फोटो मोठा करून पहा">🔍</button>
+            <div class="product-image-wrap">
+              <img src="assets/images/Shambhusmaran portrait desk calendar mockup.png" alt="शंभूस्मरण डेस्क दिनदर्शिका" width="1024" height="1536" loading="lazy">
             </div>
-            <!-- Product Gallery Thumbnails -->
-            <div class="product-thumbnails-row">
-              <div class="product-thumb-item active" onclick="swapProductImage('shambhusmaran', 'assets/images/shambhusmaran-cover.jpg', 'शंभूस्मरण दिनदर्शिका (मुखपृष्ठ)', 'छत्रपती संभाजी महाराज गौरव दिनदर्शिका', this)">
-                <img src="assets/images/shambhusmaran-cover.jpg" alt="मुखपृष्ठ">
-                <span>मुखपृष्ठ</span>
-              </div>
-              <div class="product-thumb-item" onclick="swapProductImage('shambhusmaran', 'assets/images/shivsmaran-preview2.jpg', 'शंभूस्मरण — कार्तिक महिना पान', 'दिंडोरी लढाई, शिवमंदिराचा जीर्णोद्धार व ऐतिहासिक दिनविशेष', this)">
-                <img src="assets/images/shivsmaran-preview2.jpg" alt="कार्तिक महिना पान">
-                <span>कार्तिक महिना</span>
-              </div>
-            </div>
+            <!-- <button type="button" class="product-3d-control" aria-label="शंभूस्मरण दिनदर्शिकेचे त्रिमितीय पूर्वदृश्य पाहा">↻ <span>3D दृश्य</span></button> -->
           </div>
           <div class="product-card-body">
-            <div class="product-title-group">
-              <h3 class="product-card-title">शंभूस्मरण दिनदर्शिका</h3>
-              <span class="product-card-subtitle">छत्रपती संभाजी महाराज जीवनगौरव | Shambhusmaran</span>
-            </div>
-            <p class="product-card-desc">
-              छत्रपती संभाजी महाराजांचे शौर्य, स्वाभिमान आणि प्रेरणादायी इतिहास जपणारी दिनदर्शिका. प्रत्येक महिन्यात ऐतिहासिक प्रसंग, अस्सल शिवशक व पंचांग तिथी रचना.
-            </p>
-
-            <div class="product-pricing-row">
-              <div class="price-box">
-                <span class="price-current">मूल्य: ₹२४९</span>
+            <h3 class="product-card-title">शंभूस्मरण दिनदर्शिका</h3>
+            <p class="product-card-detail">मराठी तिथींसह ऐतिहासिक संदर्भ</p>
+            <div class="shop-price" aria-label="मूळ किंमत चारशे रुपये; सवलतीची किंमत दोनशे एकोणपन्नास रुपये">
+              <div class="shop-price-meta">
+                <del>₹400</del>
+                <span class="discount-badge">38% OFF</span>
+              </div>
+              <div class="shop-price-current">
+                <strong><span class="price-currency">₹</span>249</strong>
               </div>
             </div>
-
-            <button class="btn btn-royal btn-block" id="btn-order-shambhusmaran" style="background: linear-gradient(135deg, #1A365D 0%, #0F2027 100%);">
-              ही दिनदर्शिका निवडा ➔
-            </button>
+            <div class="product-cart-action">
+              <button class="btn btn-royal btn-block add-cart-btn" id="btn-order-shambhusmaran" data-add-product="shambhusmaran">
+                <span>कार्टमध्ये जोडा</span><span aria-hidden="true">+</span>
+              </button>
+              <div class="product-card-qty" data-card-qty="shambhusmaran" hidden>
+                <button type="button" data-product="shambhusmaran" data-qty-action="decrease" aria-label="शंभूस्मरण संख्या कमी करा">−</button>
+                <input type="number" id="qty-shambhusmaran" value="0" min="0" readonly aria-label="शंभूस्मरण संख्या">
+                <button type="button" data-product="shambhusmaran" data-qty-action="increase" aria-label="शंभूस्मरण संख्या वाढवा">+</button>
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
+
+        <!-- Product 3: Combo -->
+        <article class="product-card shop-product-card combo-product-card" id="combo">
+          <div class="product-card-header">
+            <span class="combo-featured-label">विशेष कॉम्बो</span>
+            <div class="combo-product-visual" aria-label="शिवस्मरण आणि शंभूस्मरण दिनदर्शिका कॉम्बो">
+              <img src="assets/images/Marathi portrait desk calendar mockup.png" alt="शिवस्मरण दिनदर्शिका" width="1024" height="1536" loading="lazy">
+              <img src="assets/images/Shambhusmaran portrait desk calendar mockup.png" alt="शंभूस्मरण दिनदर्शिका" width="1024" height="1536" loading="lazy">
+            </div>
+            <!-- <button type="button" class="product-3d-control" aria-label="दोन्ही दिनदर्शिकांचे त्रिमितीय पूर्वदृश्य पाहा">↻ <span>3D दृश्य</span></button> -->
+          </div>
+          <div class="product-card-body">
+            <h3 class="product-card-title">शिवस्मरण + शंभूस्मरण कॉम्बो</h3>
+            <p class="product-card-detail">शिवस्मरण आणि शंभूस्मरण एकत्र</p>
+            <div class="shop-price" aria-label="मूळ किंमत आठशे रुपये; सवलतीची किंमत चारशे एकोणऐंशी रुपये">
+              <div class="shop-price-meta">
+                <del>₹800</del>
+                <span class="discount-badge">40% OFF</span>
+              </div>
+              <div class="shop-price-current">
+                <strong><span class="price-currency">₹</span>479</strong>
+                <span class="combo-savings-label">स्वतंत्र खरेदीपेक्षा ₹१९ बचत</span>
+              </div>
+            </div>
+            <div class="product-cart-action">
+              <button class="btn btn-royal btn-block add-cart-btn" id="btn-order-combo" data-add-product="combo">
+                <span>कार्टमध्ये जोडा</span><span aria-hidden="true">+</span>
+              </button>
+              <div class="product-card-qty" data-card-qty="combo" hidden>
+                <button type="button" data-product="combo" data-qty-action="decrease" aria-label="कॉम्बो संख्या कमी करा">−</button>
+                <input type="number" id="qty-combo" value="0" min="0" readonly aria-label="कॉम्बो संख्या">
+                <button type="button" data-product="combo" data-qty-action="increase" aria-label="कॉम्बो संख्या वाढवा">+</button>
+              </div>
+            </div>
+          </div>
+        </article>
 
       </div>
 
-      <!-- Product Specifications Table -->
-      <div class="specs-table-wrap">
-        <table class="specs-table">
-          <thead>
-            <tr>
-              <th>वैशिष्ट्ये (Specification)</th>
-              <th>शिवस्मरण (Shivsmaran)</th>
-              <th>शंभूस्मरण (Shambhusmaran)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="spec-feature">दिनदर्शिका प्रकार (Format)</td>
-              <td>भिंतीवर लावण्यासाठी (Wall Calendar)</td>
-              <td>भिंतीवर लावण्यासाठी (Wall Calendar)</td>
-            </tr>
-            <tr>
-              <td class="spec-feature">आकार (Dimensions)</td>
-              <td>१२ x १८ इंच (12" x 18" Inches)</td>
-              <td>१२ x १८ इंच (12" x 18" Inches)</td>
-            </tr>
-            <tr>
-              <td class="spec-feature">कागदाचा दर्जा (Paper)</td>
-              <td>२५० GSM प्रीमियम मॅट वेलव्हेट आर्ट पेपर</td>
-              <td>२५० GSM प्रीमियम मॅट वेलव्हेट आर्ट पेपर</td>
-            </tr>
-            <tr>
-              <td class="spec-feature">पानांची संख्या (Pages)</td>
-              <td>१२ महिने पाने + राजेशाही मुखपृष्ठ</td>
-              <td>१२ महिने पाने + राजेशाही मुखपृष्ठ</td>
-            </tr>
-            <tr>
-              <td class="spec-feature">बाइंडिंग (Binding)</td>
-              <td>वायर-ओ स्पायरल व स्टर्डी मेटल हँगर</td>
-              <td>वायर-ओ स्पायरल व स्टर्डी मेटल हँगर</td>
-            </tr>
-            <tr>
-              <td class="spec-feature">भाषा व मांडणी (Language)</td>
-              <td>मराठी (इंग्रजी तारखा समाविष्ट)</td>
-              <td>मराठी (इंग्रजी तारखा समाविष्ट)</td>
-            </tr>
-            <tr>
-              <td class="spec-feature">पॅकेजिंग (Packaging)</td>
-              <td>कठिण कार्डबोर्ड बॉक्स (सुरक्षित डिलिव्हरी)</td>
-              <td>कठिण कार्डबोर्ड बॉक्स (सुरक्षित डिलिव्हरी)</td>
-            </tr>
-            <tr>
-              <td class="spec-feature">डिलिव्हरी वेळ (Delivery)</td>
-              <td>महाराष्ट्रात ३ ते ५ कामकाजाचे दिवस</td>
-              <td>महाराष्ट्रात ३ ते ५ कामकाजाचे दिवस</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </div>
   </section>
 
-  <!-- SECTION 5: WHY CHOOSE MITRA CREATIONS -->
-  <section class="section" id="why-choose">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">मूल्ये आणि बांधिलकी</span>
-        <h2 class="section-title">मित्र क्रिएशन्सच का?</h2>
-        <div class="royal-divider">
-          <div class="line"></div>
-          <div class="diamond"></div>
-          <div class="line"></div>
-        </div>
-      </div>
+  <div class="heritage-divider" aria-hidden="true"></div>
 
-      <div class="why-grid">
-        <div class="why-card">
-          <div class="why-icon">🏛️</div>
-          <h4>सांस्कृतिक अनुबंध</h4>
-          <p>मराठी इतिहास, संस्कृती आणि समृद्ध वारशाशी निरंतर जोडले राहण्याचा एक संवेदनशील मार्ग.</p>
-        </div>
-        <div class="why-card">
-          <div class="why-icon">📜</div>
-          <h4>ऐतिहासिक प्रेरणा</h4>
-          <p>छत्रपती शिवाजी महाराज आणि छत्रपती संभाजी महाराज यांच्या जाज्वल्य जीवनकार्याची गौरवगाथा.</p>
-        </div>
-        <div class="why-card">
-          <div class="why-icon">🏠</div>
-          <h4>घरासाठी सन्मान</h4>
-          <p>आपल्या घराचा, कार्यालयाचा अथवा कामाच्या जागेचा अभिमान वाढवणारी देखणी दिनदर्शिका.</p>
-        </div>
-        <div class="why-card">
-          <div class="why-icon">🎯</div>
-          <h4>उद्दिष्टपूर्ण उपक्रम</h4>
-          <p>आपला ऐतिहासिक व सांस्कृतिक वारसा जतन करून पुढील पिढीपर्यंत पोहोचवण्याचा प्रामाणिक प्रयत्न.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 6: HOW TO ORDER -->
-  <section class="section section-bg-alt" id="how-to-order">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">सोपी पद्धत</span>
-        <h2 class="section-title">ऑर्डर कशी करावी?</h2>
-        <div class="royal-divider">
-          <div class="line"></div>
-          <div class="diamond"></div>
-          <div class="line"></div>
-        </div>
-      </div>
-
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-number">१</div>
-          <h4>दिनदर्शिका निवडा</h4>
-          <p>शिवस्मरण, शंभूस्मरण किंवा दोन्ही दिनदर्शिका निवडा.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-number">२</div>
-          <h4>माहिती भरा</h4>
-          <p>आपले नाव, मोबाईल नंबर, पत्ता व आवश्यक प्रतींची संख्या नोंदवा.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-number">३</div>
-          <h4>ऑर्डर सबमिट करा</h4>
-          <p>आपली माहिती तपासून नोंदणी पूर्ण करा.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-number">४</div>
-          <h4>पेमेंट व खात्री</h4>
-          <p>UPI द्वारे पेमेंट करा; आमची टीम आपल्याशी संपर्क साधून डिलिव्हरी निश्चित करेल.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CUSTOMER ORDER FORM (Section 6 of spec) -->
-  <section class="section order-section" id="order-now">
+  <!-- Legacy order markup retained inert for backwards compatibility; checkout now lives on checkout.html. -->
+  <template id="legacy-order-form">
     <div class="container">
       <div class="order-wrapper-card">
         
         <div class="order-wrapper-header">
           <h3>आपली ऑर्डर नोंदवा</h3>
           <p>Place Your Order</p>
-          <p class="order-header-desc">खालील माहिती भरून आपली दिनदर्शिका मागणी नोंदवा. आमची टीम आपल्या नोंदीची खात्री करून आवश्यकतेनुसार आपल्याशी संपर्क साधेल.</p>
+          <p class="order-header-desc">खालील माहिती भरून सुरक्षित ऑनलाइन पेमेंट पूर्ण करा. यशस्वी पेमेंटनंतर ऑर्डर आपोआप निश्चित होईल.</p>
         </div>
 
         <div class="order-form-body">
@@ -428,7 +385,7 @@
               <!-- Product 1 -->
               <div class="selection-card">
                 <div class="selection-visual">
-                  <img src="assets/images/shivsmaran-cover.jpg" alt="Shivsmaran" class="selection-thumb">
+                  <img src="assets/images/Marathi portrait desk calendar mockup.png" alt="Shivsmaran" class="selection-thumb" loading="lazy">
                 </div>
                 <div class="selection-info">
                   <h4>शिवस्मरण दिनदर्शिका</h4>
@@ -444,7 +401,7 @@
               <!-- Product 2 -->
               <div class="selection-card">
                 <div class="selection-visual">
-                  <img src="assets/images/shambhusmaran-cover.jpg" alt="Shambhusmaran" class="selection-thumb">
+                  <img src="assets/images/Shambhusmaran portrait desk calendar mockup.png" alt="Shambhusmaran" class="selection-thumb" loading="lazy">
                 </div>
                 <div class="selection-info">
                   <h4>शंभूस्मरण दिनदर्शिका</h4>
@@ -454,6 +411,23 @@
                   <button type="button" class="qty-btn" data-product="shambhusmaran" data-qty-action="decrease">−</button>
                   <input type="number" id="qty-shambhusmaran" class="qty-input" value="0" min="0" readonly>
                   <button type="button" class="qty-btn" data-product="shambhusmaran" data-qty-action="increase">+</button>
+                </div>
+              </div>
+
+              <!-- Product 3 -->
+              <div class="selection-card">
+                <div class="selection-visual selection-combo-visual" aria-hidden="true">
+                  <img src="assets/images/Marathi portrait desk calendar mockup.png" alt="" class="selection-thumb" loading="lazy">
+                  <img src="assets/images/Shambhusmaran portrait desk calendar mockup.png" alt="" class="selection-thumb" loading="lazy">
+                </div>
+                <div class="selection-info">
+                  <h4>शिवस्मरण + शंभूस्मरण कॉम्बो</h4>
+                  <span class="price-tag">₹479 / कॉम्बो</span>
+                </div>
+                <div class="quantity-control">
+                  <button type="button" class="qty-btn" data-product="combo" data-qty-action="decrease">−</button>
+                  <input type="number" id="qty-combo" class="qty-input" value="0" min="0" readonly>
+                  <button type="button" class="qty-btn" data-product="combo" data-qty-action="increase">+</button>
                 </div>
               </div>
 
@@ -538,14 +512,14 @@
                 </div>
                 <div class="summary-line">
                   <span>कुरिअर डिलिव्हरी शुल्क:</span>
-                  <span id="summary-shipping">पडताळणीनंतर निश्चित होईल</span>
+                  <span id="summary-shipping">₹३० / ₹५०</span>
                 </div>
                 <div class="summary-line total-line">
                   <span>एकूण देय रक्कम:</span>
                   <span id="summary-grand-total">₹०</span>
                 </div>
                 <p class="shipping-note">
-                  "डिलिव्हरीचे ठिकाण व दिनदर्शिकांच्या संख्येनुसार कुरिअर शुल्क बदलू शकते. अंतिम पेमेंटपूर्वी आमची टीम आपल्याशी संपर्क साधून कुरिअर शुल्काची माहिती देईल."
+                  महाराष्ट्रासाठी ₹३०; इतर सर्व राज्ये व केंद्रशासित प्रदेशांसाठी ₹५० डिलिव्हरी शुल्क आपोआप जोडले जाईल.
                 </p>
               </div>
             </div>
@@ -553,7 +527,7 @@
             <!-- SECTION E: PAYMENT INFORMATION -->
             <div class="form-section">
               <h4 class="form-section-title">विभाग ५ — पेमेंट माहिती (Payment Information)</h4>
-              <p class="form-section-desc">आपण <strong>Razorpay (UPI / Cards / Netbanking)</strong> द्वारे त्वरित व सुरक्षित ऑनलाइन पेमेंट करू शकता, किंवा थेट UPI QR कोड / नंतर पेमेंट करण्याचा पर्याय निवडू शकता.</p>
+              <p class="form-section-desc"><strong>Razorpay (UPI / Cards / Netbanking)</strong> द्वारे ऑनलाइन पेमेंट करणे आवश्यक आहे. यशस्वी पडताळणीनंतरच ऑर्डर नोंदवली जाईल.</p>
 
               <div class="payment-amount-banner" style="background:#FFFDF9; border:1px solid var(--color-gold); border-radius:var(--radius-md); padding:12px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-weight:600; color:var(--color-text-primary);">सध्याची देय रक्कम (दिनदर्शिका मूल्य):</span>
@@ -567,35 +541,9 @@
                     <input type="radio" name="payment_status" value="Razorpay Online" checked>
                     <span><strong>💳 Razorpay ऑनलाइन पेमेंट (UPI QR स्कॅन / GPay / PhonePe / Cards)</strong> — QR कोड स्कॅन करून किंवा कोणत्याही UPI अ‍ॅप/कार्डने पेमेंट करा</span>
                   </label>
-                  <label class="radio-label" style="padding:12px 14px; border:1.5px solid var(--color-border); border-radius:var(--radius-md);">
-                    <input type="radio" name="payment_status" value="Paid — Verification Pending">
-                    <span><strong>📱 थेट UPI QR ने पेमेंट केले (UTR प्रविष्ट करा)</strong></span>
-                  </label>
-                  <label class="radio-label" style="padding:12px 14px; border:1.5px solid var(--color-border); border-radius:var(--radius-md);">
-                    <input type="radio" name="payment_status" value="Not Paid Yet">
-                    <span><strong>💬 अद्याप पेमेंट केलेले नाही (डिलिव्हरी शुल्काची खात्री झाल्यावर पेमेंट करा)</strong></span>
-                  </label>
                 </div>
               </div>
 
-              <div id="upi-manual-section" style="display:none; margin-top:16px; padding-top:16px; border-top:1px dashed var(--color-border);">
-                <div class="upi-instruction-box">
-                  <div class="upi-qr-image-wrap">
-                    <img src="assets/images/upi-qr.svg" alt="UPI Scan &amp; Pay QR Code">
-                  </div>
-                  <div class="upi-copy-pill" id="btn-copy-upi" title="क्लिक करून UPI आयडी कॉपी करा">
-                    <span>UPI ID: <strong>mitracreations@okaxis</strong></span>
-                    <span>📋 कॉपी करा</span>
-                  </div>
-                </div>
-
-                <div class="form-group" id="utr-group" style="margin-top:16px;">
-                  <label class="form-label" for="cust-utr">
-                    UTR / व्यवहार क्रमांक (Transaction Reference)
-                  </label>
-                  <input type="text" id="cust-utr" class="form-control" autocomplete="off">
-                </div>
-              </div>
             </div>
 
             <!-- SECTION F: REMARKS -->
@@ -614,7 +562,7 @@
               <h4 class="form-section-title">विभाग ७ — ग्राहक संमती (Customer Consent)</h4>
               <label class="checkbox-label consent-checkbox">
                 <input type="checkbox" id="consent-checkbox" required>
-                <span>मी खात्री देतो/देते की वर दिलेली माहिती अचूक असून या ऑर्डरच्या संदर्भात मित्र क्रिएशन्सने माझ्याशी संपर्क साधण्यास माझी पूर्ण संमती आहे. आमचे <a href="#" id="open-privacy-policy" style="color:var(--color-maroon-dark); text-decoration:underline;">गोपनीयता धोरण (Privacy Policy)</a> वाचा.</span>
+                <span>मी खात्री देतो/देते की वर दिलेली माहिती अचूक असून आमचे <a href="#" id="open-privacy-policy" style="color:var(--color-maroon-dark); text-decoration:underline;">गोपनीयता धोरण (Privacy Policy)</a> मी वाचले आहे.</span>
               </label>
             </div>
 
@@ -631,119 +579,9 @@
 
       </div>
     </div>
-  </section>
+  </template>
 
-  <!-- SECTION 13: SHIPPING AND DELIVERY POLICY DISPLAY -->
-  <section class="section" id="shipping-policy" style="padding: 50px 0; background-color: var(--color-ivory);">
-    <div class="container">
-      <div style="max-width: 800px; margin: 0 auto; background: var(--color-white); border-left: 4px solid var(--color-gold); border-radius: var(--radius-md); padding: 28px 32px; box-shadow: var(--shadow-sm);">
-        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-          <span style="font-size: 1.6rem;">📦</span>
-          <h3 style="font-family: var(--font-devanagari); font-size: 1.3rem; color: var(--color-maroon-deep); margin: 0;">डिलिव्हरी व कुरिअर व्यवस्था (Shipping &amp; Delivery Policy)</h3>
-        </div>
-        <p style="font-family: var(--font-devanagari); font-size: 1rem; color: var(--color-text-primary); line-height: 1.8; margin-bottom: 10px;">
-          "डिलिव्हरीचे ठिकाण व दिनदर्शिकांच्या संख्येनुसार कुरिअर शुल्क बदलू शकते. अंतिम पेमेंटपूर्वी आमची टीम आपल्याशी संपर्क साधून कुरिअर शुल्काची माहिती देईल."
-        </p>
-        <p style="font-size: 0.92rem; color: var(--color-text-secondary); line-height: 1.6; font-style: italic;">
-          "Shipping charges may vary depending on the delivery location and order quantity. Where applicable, our team will confirm the shipping charges before final payment."
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 14: FAQ SECTION -->
-  <section class="section section-bg-alt" id="faq">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-tag">वारंवार विचारले जाणारे प्रश्न</span>
-        <h2 class="section-title">नेहमीचे प्रश्न (Frequently Asked Questions)</h2>
-        <div class="royal-divider">
-          <div class="line"></div>
-          <div class="diamond"></div>
-          <div class="line"></div>
-        </div>
-      </div>
-
-      <div class="faq-wrap">
-        <!-- Q1 -->
-        <div class="faq-item active">
-          <div class="faq-question">
-            <h4>१. ऑर्डर कशी नोंदवावी? (How can I place an order?)</h4>
-            <span class="faq-icon">▼</span>
-          </div>
-          <div class="faq-answer">
-            <p>आपल्या पसंतीची दिनदर्शिका निवडा, आपली आवश्यक माहिती भरा आणि वेबसाइटवरील ऑर्डर फॉर्म सबमिट करा.<br><small style="color:var(--color-text-secondary);">Select your preferred calendars, enter your details and submit the online order form.</small></p>
-          </div>
-        </div>
-
-        <!-- Q2 -->
-        <div class="faq-item">
-          <div class="faq-question">
-            <h4>२. दोन्ही दिनदर्शिका एकत्र ऑर्डर करता येतील का? (Can I order both calendars together?)</h4>
-            <span class="faq-icon">▼</span>
-          </div>
-          <div class="faq-answer">
-            <p>होय, आपण एकाच ऑर्डर फॉर्ममध्ये शिवस्मरण आणि शंभूस्मरण या दोन्ही दिनदर्शिकांची संख्या निवडून एकत्र ऑर्डर करू शकता.<br><small style="color:var(--color-text-secondary);">Yes. You can select quantities for Shivsmaran and Shambhusmaran in the same order form.</small></p>
-          </div>
-        </div>
-
-        <!-- Q3 -->
-        <div class="faq-item">
-          <div class="faq-question">
-            <h4>३. पेमेंट कसे करावे? (How can I make the payment?)</h4>
-            <span class="faq-icon">▼</span>
-          </div>
-          <div class="faq-answer">
-            <p>ऑर्डर प्रक्रियेदरम्यान पेमेंटच्या अधिकृत सूचना आणि अधिकृत UPI QR कोड दिलेला आहे. आपण GPay, PhonePe, Paytm अथवा कोणत्याही UPI अ‍ॅपद्वारे थेट पेमेंट करू शकता.<br><small style="color:var(--color-text-secondary);">Payment instructions and the official UPI QR code will be provided during the ordering process.</small></p>
-          </div>
-        </div>
-
-        <!-- Q4 -->
-        <div class="faq-item">
-          <div class="faq-question">
-            <h4>४. दिनदर्शिकेच्या मूल्यात कुरिअर शुल्क समाविष्ट आहे का? (Are shipping charges included in the calendar price?)</h4>
-            <span class="faq-icon">▼</span>
-          </div>
-          <div class="faq-answer">
-            <p>डिलिव्हरीच्या पत्त्यानुसार कुरिअर शुल्क स्वतंत्रपणे निश्चित केले जाईल.<br><small style="color:var(--color-text-secondary);">Shipping charges may be confirmed separately depending on your delivery location.</small></p>
-          </div>
-        </div>
-
-        <!-- Q5 -->
-        <div class="faq-item">
-          <div class="faq-question">
-            <h4>५. ऑर्डर कधी निश्चित (Confirm) होईल? (When will my order be confirmed?)</h4>
-            <span class="faq-icon">▼</span>
-          </div>
-          <div class="faq-answer">
-            <p>आपली ऑर्डर आमच्या टीमकडून तपासली जाईल. पुढील प्रक्रिया सुरू करण्यापूर्वी पेमेंट आणि डिलिव्हरी तपशील निश्चित केले जातील.<br><small style="color:var(--color-text-secondary);">Your order will be reviewed by our team. Payment and delivery details will be confirmed before processing.</small></p>
-          </div>
-        </div>
-
-        <!-- Q6 -->
-        <div class="faq-item">
-          <div class="faq-question">
-            <h4>६. मित्र क्रिएशन्सशी संपर्क कसा साधावा? (How can I contact Mitra Creations?)</h4>
-            <span class="faq-icon">▼</span>
-          </div>
-          <div class="faq-answer">
-            <p>आपण आमच्या अधिकृत व्हॉट्सअ‍ॅप नंबरवर (<a href="https://wa.me/917823088724" target="_blank" rel="noopener noreferrer" style="color:var(--color-gold); font-weight:600;">+91 78230 88724</a>) किंवा अधिकृत इन्स्टाग्राम प्रोफाइलद्वारे (<a href="https://www.instagram.com/mitra_creations_26/" target="_blank" rel="noopener noreferrer" style="color:var(--color-gold); font-weight:600;">@mitra_creations_26</a>) थेट संपर्क साधू शकता.<br><small style="color:var(--color-text-secondary);">You can contact us through our official WhatsApp (+91 78230 88724) or Instagram (@mitra_creations_26).</small></p>
-          </div>
-        </div>
-
-        <!-- Q7 -->
-        <div class="faq-item">
-          <div class="faq-question">
-            <h4>७. एकापेक्षा जास्त प्रती मागवता येतील का? (Can I order multiple copies?)</h4>
-            <span class="faq-icon">▼</span>
-          </div>
-          <div class="faq-answer">
-            <p>होय, ऑर्डर फॉर्ममध्ये प्रत्येक दिनदर्शिकेसाठी आपल्याला हवी असलेली संख्या नमूद करू शकता.<br><small style="color:var(--color-text-secondary);">Yes. Enter the required quantity for each calendar in the order form.</small></p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="heritage-divider heritage-divider-footer" aria-hidden="true"></div>
 
   <!-- CONTACT / FOOTER -->
   <footer class="site-footer" id="contact">
@@ -765,20 +603,18 @@
             <li><a href="#home">मुख्यपृष्ठ</a></li>
             <li><a href="#about">आमच्याविषयी</a></li>
             <li><a href="#calendars">आमची दिनदर्शिका</a></li>
-            <li><a href="#shipping-policy">डिलिव्हरी धोरण</a></li>
-            <li><a href="#faq">नेहमीचे प्रश्न (FAQ)</a></li>
-            <li><a href="#order-now">आत्ताच ऑर्डर करा</a></li>
+            <li><a href="checkout.html">चेकआउट करा</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h5>संपर्क व नोंदणी</h5>
           <ul class="footer-links">
-            <li><a href="tel:+917823088724" style="color:inherit; text-decoration:none;">📞 +91 78230 88724</a></li>
-            <li><a href="https://wa.me/917823088724" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;">💬 व्हॉट्सअ‍ॅप: +91 78230 88724</a></li>
-            <li><a href="mailto:team.mitra.creations@gmail.com" style="color:inherit; text-decoration:none;">✉️ team.mitra.creations@gmail.com</a></li>
-            <li><a href="https://www.instagram.com/mitra_creations_26/" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;">📸 इन्स्टाग्राम: @mitra_creations_26</a></li>
-            <li>📍 महाराष्ट्र, भारत (Maharashtra, India)</li>
+            <li><a href="tel:+917823088724" style="color:inherit; text-decoration:none;">+91 78230 88724</a></li>
+            <li><a href="https://wa.me/917823088724" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;">व्हॉट्सअ‍ॅप: +91 78230 88724</a></li>
+            <li><a href="mailto:team.mitra.creations@gmail.com" style="color:inherit; text-decoration:none;">team.mitra.creations@gmail.com</a></li>
+            <li><a href="https://www.instagram.com/mitra_creations_26/" target="_blank" rel="noopener noreferrer" style="color:inherit; text-decoration:none;">इन्स्टाग्राम: @mitra_creations_26</a></li>
+            <li>पिंपरी चिंचवड, महाराष्ट्र, भारत (Maharashtra, India)</li>
           </ul>
         </div>
       </div>
@@ -799,8 +635,8 @@
         <div style="font-size:0.75rem; color:#666;">एकूण रक्कम:</div>
         <div style="font-size:1.2rem; font-weight:800; color:var(--color-maroon-dark);" id="sticky-mobile-total">₹०</div>
       </div>
-      <a href="#order-now" class="btn btn-royal btn-sm" style="padding:9px 18px;">
-        ऑर्डर करा ➔
+      <a href="checkout.html" class="btn btn-royal btn-sm" style="padding:9px 18px;">
+        चेकआउट <span class="cart-count-badge" data-cart-items hidden>0</span> ➔
       </a>
     </div>
   </div>
@@ -818,8 +654,8 @@
             <div class="lightbox-title" id="lightbox-title"></div>
             <div class="lightbox-subtitle" id="lightbox-sub"></div>
           </div>
-          <a href="#order-now" class="btn btn-royal btn-sm" onclick="document.getElementById('image-lightbox-modal').classList.remove('active')">
-            ऑर्डर करा
+          <a href="checkout.html" class="btn btn-royal btn-sm">
+            चेकआउट करा
           </a>
         </div>
       </div>
@@ -834,7 +670,7 @@
         <div class="success-icon-wrap">✓</div>
         <h3 class="order-success-title">आपली ऑर्डर यशस्वीरित्या नोंदवली गेली आहे!</h3>
         <p style="color:#555; font-size:0.95rem;">
-          मित्र क्रिएशन्सशी जोडल्याबद्दल धन्यवाद! आमची टीम लवकरच आपल्याशी संपर्क करेल.
+          ऑनलाइन पेमेंट यशस्वीरीत्या पडताळले गेले आहे आणि आपली ऑर्डर निश्चित झाली आहे.
         </p>
 
         <div class="order-id-badge" id="success-order-id">MC-000000-0000</div>
@@ -887,7 +723,7 @@
         <ul style="font-size: 0.9rem; color: #555; line-height: 1.6; padding-left: 20px; margin-bottom: 16px; font-family: var(--font-devanagari);">
           <li style="margin-bottom: 8px;">आम्ही केवळ आपली दिनदर्शिका ऑर्डर पूर्ण करण्यासाठी आणि सुरक्षितपणे घरपोच पोहोचवण्यासाठी आवश्यक असलेली माहिती (नाव, मोबाईल नंबर, पत्ता) गोळा करतो.</li>
           <li style="margin-bottom: 8px;">आपली संपर्क माहिती कोणत्याही त्रयस्थ पक्षाला दिली जाणार नाही किंवा विकली जाणार नाही.</li>
-          <li style="margin-bottom: 8px;">ऑर्डर स्थिती, कुरिअर ट्रॅकिंग व डिलिव्हरीची माहिती देण्यासाठीच फोन अथवा व्हॉट्सअ‍ॅपद्वारे संपर्क साधला जाईल.</li>
+          <li style="margin-bottom: 8px;">ऑर्डर पावती, कुरिअर ट्रॅकिंग व डिलिव्हरी अपडेट नोंदवलेल्या ईमेल किंवा व्हॉट्सअ‍ॅपवर पाठवले जातील.</li>
         </ul>
         <button class="btn btn-royal btn-block" onclick="document.getElementById('privacy-policy-modal').classList.remove('active')">
           बंद करा (Close)
@@ -926,10 +762,10 @@
 
   <!-- Scripts -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/config.js?v=10"></script>
-  <script src="js/invoice.js?v=1"></script>
-  <script src="js/order.js?v=9"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/config.js?v=11"></script>
+  <script src="js/invoice.js?v=5"></script>
+  <script src="js/order.js?v=14"></script>
+  <script src="js/app.js?v=12"></script>
 
 </body>
 </html>

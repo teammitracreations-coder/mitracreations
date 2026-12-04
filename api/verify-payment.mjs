@@ -4,6 +4,7 @@
  */
 
 import crypto from "node:crypto";
+import { computeOrderTotals } from "./_pricing.mjs";
 import { handleOptions, jsonResponse, parseJsonBody } from "./_utils.mjs";
 
 export function OPTIONS() {
@@ -61,11 +62,27 @@ export async function POST(request) {
     );
   }
 
+  const hasQuantities =
+    body.shivsmaranQty !== undefined ||
+    body.shambhusmaranQty !== undefined ||
+    body.comboQty !== undefined;
+
+  const totals = hasQuantities
+    ? computeOrderTotals({
+        shivsmaranQty: body.shivsmaranQty,
+        shambhusmaranQty: body.shambhusmaranQty,
+        comboQty: body.comboQty,
+        couponCode: body.couponCode,
+        state: body.state
+      })
+    : undefined;
+
   return jsonResponse({
     status: "success",
     verified: true,
     message: "Payment verified successfully",
     order_id: orderId,
-    payment_id: paymentId
+    payment_id: paymentId,
+    ...(totals ? { totals } : {})
   });
 }

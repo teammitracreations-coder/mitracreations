@@ -38,10 +38,16 @@ function buildItemsSummary(totals) {
   if (totals.shambhuQty > 0) {
     parts.push(`Shambhusmaran x${totals.shambhuQty} (₹${totals.shambhuQty * PRODUCTS.shambhusmaran.price})`);
   }
+  if (totals.comboQty > 0) {
+    parts.push(`Combo x${totals.comboQty} (₹${totals.comboQty * PRODUCTS.combo.price})`);
+  }
   return parts.join(", ");
 }
 
 function buildTextInvoice(order, totals) {
+  const locationParts = [order.address, order.city, order.district, order.state]
+    .filter(Boolean)
+    .join(", ");
   const lines = [
     "🚩 *MITRA CREATIONS — ORDER INVOICE* 🚩",
     `Invoice / Order No: *${order.orderId}*`,
@@ -56,10 +62,11 @@ function buildTextInvoice(order, totals) {
   }
 
   lines.push(
-    `Total Amount: *₹${totals.totalAmount}* (+ courier charges TBD)`,
+    `Delivery Charges: ₹${totals.shippingFee}`,
+    `Total Paid: *₹${totals.totalAmount}*`,
     `Payment Status: ${order.paymentStatus || "Pending"}`,
     order.utrNumber && order.utrNumber !== "N/A" ? `Ref / Payment ID: ${order.utrNumber}` : null,
-    `Delivery: ${order.address}, ${order.city}, ${order.state} - ${order.pincode}`,
+    `Delivery: ${locationParts} - ${order.pincode}`,
     order.notes ? `Notes: ${order.notes}` : null,
     "Thank you for ordering from Mitra Creations (https://www.mitracreations.com)!"
   );
@@ -203,7 +210,9 @@ export async function POST(request) {
   const totals = computeOrderTotals({
     shivsmaranQty: order.shivsmaranQty,
     shambhusmaranQty: order.shambhusmaranQty,
-    couponCode: order.appliedCoupon !== "None" ? order.appliedCoupon : ""
+    comboQty: order.comboQty,
+    couponCode: order.appliedCoupon !== "None" ? order.appliedCoupon : "",
+    state: order.state
   });
   if (totals.totalItems <= 0) {
     return jsonResponse({ error: "Order must contain at least 1 item" }, 400);

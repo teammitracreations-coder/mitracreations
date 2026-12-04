@@ -2,14 +2,89 @@
  * =========================================================================
  * MITRA CREATIONS - APP USER INTERFACE INTERACTIONS
  * =========================================================================
- * Lightbox, Gallery tabs, FAQ accordion, UPI clipboard copy, Admin Drawer
+ * Lightbox, gallery tabs, UPI clipboard copy, and admin drawer
  * =========================================================================
  */
 
 document.addEventListener('DOMContentLoaded', function() {
+  // Lead with the products after the hero; keep the brand story below them.
+  const aboutSection = document.getElementById('about');
+  const calendarsSection = document.getElementById('calendars');
+  if (aboutSection && calendarsSection && aboutSection.parentNode === calendarsSection.parentNode) {
+    const dividerAfterAbout = aboutSection.nextElementSibling;
+    aboutSection.parentNode.insertBefore(calendarsSection, aboutSection);
+    if (dividerAfterAbout && dividerAfterAbout.classList.contains('heritage-divider')) {
+      aboutSection.parentNode.insertBefore(dividerAfterAbout, aboutSection);
+    }
+    if (window.location.hash === '#calendars') {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        calendarsSection.scrollIntoView({ block: 'start' });
+        document.documentElement.style.scrollBehavior = previousScrollBehavior;
+      }));
+    }
+  }
+
   // Initialize Order Logic
   if (typeof OrderManager !== 'undefined') {
     OrderManager.init();
+  }
+
+  // Lightweight 3D product preview using the transparent calendar mockups.
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion) {
+    document.querySelectorAll('.shop-product-card .product-card-header').forEach(viewer => {
+      const control = viewer.querySelector('.product-3d-control');
+      let animationFrame = null;
+      let resetTimer = null;
+      let tapStep = 0;
+
+      const applyTilt = (tiltX, tiltY) => {
+        viewer.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
+        viewer.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
+        viewer.style.setProperty('--shadow-x', (-tiltY * 0.7).toFixed(2) + 'px');
+        viewer.classList.add('is-tilting');
+      };
+
+      const resetTilt = () => {
+        viewer.style.setProperty('--tilt-x', '0deg');
+        viewer.style.setProperty('--tilt-y', '0deg');
+        viewer.style.setProperty('--shadow-x', '0px');
+        viewer.classList.remove('is-tilting');
+      };
+
+      viewer.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+        const rect = viewer.getBoundingClientRect();
+        const normalizedX = ((event.clientX - rect.left) / rect.width) - 0.5;
+        const normalizedY = ((event.clientY - rect.top) / rect.height) - 0.5;
+        if (animationFrame) cancelAnimationFrame(animationFrame);
+        animationFrame = requestAnimationFrame(() => {
+          applyTilt(normalizedY * -9, normalizedX * 14);
+        });
+      });
+
+      viewer.addEventListener('pointerleave', () => {
+        if (animationFrame) cancelAnimationFrame(animationFrame);
+        resetTilt();
+      });
+
+      if (control) {
+        control.addEventListener('click', event => {
+          event.stopPropagation();
+          window.clearTimeout(resetTimer);
+          tapStep = (tapStep + 1) % 3;
+          if (tapStep === 1) applyTilt(-3, 12);
+          else if (tapStep === 2) applyTilt(2, -12);
+          else resetTilt();
+          resetTimer = window.setTimeout(() => {
+            tapStep = 0;
+            resetTilt();
+          }, 1800);
+        });
+      }
+    });
   }
 
   // 1. Mobile Menu Toggle
@@ -18,12 +93,30 @@ document.addEventListener('DOMContentLoaded', function() {
   if (mobileToggle && navLinks) {
     mobileToggle.addEventListener('click', function() {
       navLinks.classList.toggle('show');
+      mobileToggle.setAttribute('aria-expanded', navLinks.classList.contains('show') ? 'true' : 'false');
     });
 
     // Close when clicking any nav item
     navLinks.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => navLinks.classList.remove('show'));
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('show');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+      });
     });
+  }
+
+  // Reveal the mobile order bar only after the focused hero leaves view.
+  const mobileStickyBar = document.querySelector('.mobile-sticky-bar');
+  const heroSection = document.getElementById('home');
+  if (mobileStickyBar && heroSection) {
+    if ('IntersectionObserver' in window) {
+      const heroObserver = new IntersectionObserver(([entry]) => {
+        mobileStickyBar.classList.toggle('is-visible', !entry.isIntersecting);
+      }, { threshold: 0.12 });
+      heroObserver.observe(heroSection);
+    } else {
+      mobileStickyBar.classList.add('is-visible');
+    }
   }
 
   // 2. Photo Gallery Tab Switching
@@ -99,24 +192,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // 4. FAQ Accordion
-  const faqItems = document.querySelectorAll('.faq-item');
-  faqItems.forEach(item => {
-    const question = item.querySelector('.faq-question');
-    if (question) {
-      question.addEventListener('click', function() {
-        const isActive = item.classList.contains('active');
-        // Close all
-        faqItems.forEach(f => f.classList.remove('active'));
-        // Toggle clicked
-        if (!isActive) {
-          item.classList.add('active');
-        }
-      });
-    }
-  });
-
-  // 5. Copy UPI ID with Toast Notification
+  // 4. Copy UPI ID with Toast Notification
   const copyUpiBtn = document.getElementById('btn-copy-upi');
   if (copyUpiBtn) {
     copyUpiBtn.addEventListener('click', function() {
@@ -220,9 +296,9 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
       }
 
-      let csv = 'Order ID,Timestamp,Name,Phone,Address,City,Pincode,Shivsmaran,Shambhusmaran,Combo,Total Amount,Payment,UTR\n';
+      let csv = 'Order ID,Timestamp,Name,Phone,Address,City,District,State,Pincode,Shivsmaran,Shambhusmaran,Combo,Total Amount,Payment,UTR\n';
       orders.forEach(o => {
-        csv += `"${o.orderId}","${o.timestamp}","${o.name}","${o.phone}","${o.address}","${o.city}","${o.pincode}",${o.shivsmaranQty},${o.shambhusmaranQty},${o.comboQty},${o.totalAmount},"${o.paymentMethod}","${o.utrNumber}"\n`;
+        csv += `"${o.orderId}","${o.timestamp}","${o.name}","${o.phone}","${o.address}","${o.city}","${o.district || ''}","${o.state}","${o.pincode}",${o.shivsmaranQty},${o.shambhusmaranQty},${o.comboQty},${o.totalAmount},"${o.paymentStatus}","${o.utrNumber}"\n`;
       });
 
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
