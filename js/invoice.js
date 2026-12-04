@@ -1,10 +1,13 @@
 /**
  * =========================================================================
- * MITRA CREATIONS — ORDER INVOICE GENERATOR (PRINT / PDF & WHATSAPP)
+ * MITRA CREATIONS — ORDER INVOICE GENERATOR (MOBILE & DESKTOP PDF DOWNLOAD)
  * =========================================================================
  */
 
 const InvoiceManager = {
+  _pdfCache: {},
+  _preparedPdf: null,
+
   escapeHtml: function(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -54,7 +57,7 @@ const InvoiceManager = {
     }
     if (order.comboQty > 0) {
       items.push({
-        name: 'शिवस्मरण + शंभूस्मरण दिनदर्शिका कॉम्बो',
+        name: 'शिवस्मरण + शंभूस्मरण कॉम्बो (Combo Set)',
         qty: order.comboQty,
         unitPrice: comboPrice,
         lineTotal: order.comboQty * comboPrice
@@ -68,37 +71,433 @@ const InvoiceManager = {
     };
   },
 
-  formatWhatsAppInvoice: function(order) {
+  loadLogoImage: function() {
+    return new Promise(resolve => {
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 1500);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(img);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = new URL('assets/images/logo.png', window.location.href).href;
+      } catch {
+        resolve(null);
+      }
+    });
+  },
+
+  wrapCanvasText: function(ctx, text, maxWidth) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const lines = [];
+    let current = words[0];
+
+    for (let i = 1; i < words.length; i++) {
+      const testLine = current + ' ' + words[i];
+      if (ctx.measureText(testLine).width <= maxWidth) {
+        current = testLine;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+    return lines;
+  },
+
+  drawRoundedRect: function(ctx, x, y, w, h, r, fillStyle, strokeStyle, lineWidth) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fillStyle) {
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+    }
+    if (strokeStyle) {
+      ctx.lineWidth = lineWidth || 1;
+      ctx.strokeStyle = strokeStyle;
+      ctx.stroke();
+    }
+  },
+
+  buildPdfFromJpegDataUrl: function(dataUrl, imgWidth, imgHeight) {
+    const base64 = dataUrl.split(',')[1];
+    const binary = atob(base64);
+    const jpegBytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      jpegBytes[i] = binary.charCodeAt(i);
+    }
+
+    const encoder = new TextEncoder();
+    const parts = [];
+    const offsets = [0];
+    let byteOffset = 0;
+
+    const pushAscii = (str) => {
+      const bytes = encoder.encode(str);
+      parts.push(bytes);
+      byteOffset += bytes.length;
+    };
+    const pushBytes = (bytes) => {
+      parts.push(bytes);
+      byteOffset += bytes.length;
+    };
+
+    pushAscii('%PDF-1.4\n');
+
+    offsets.push(byteOffset);
+    pushAscii('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+    offsets.push(byteOffset);
+    pushAscii('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+    offsets.push(byteOffset);
+    pushAscii(
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] ' +
+      '/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n'
+    );
+
+    offsets.push(byteOffset);
+    pushAscii(
+      `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgWidth} /Height ${imgHeight} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+    );
+    pushBytes(jpegBytes);
+    pushAscii('\nendstream\nendobj\n');
+
+    const contentStream = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+    offsets.push(byteOffset);
+    pushAscii(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`);
+
+    const xrefStart = byteOffset;
+    pushAscii(`xref\n0 ${offsets.length}\n`);
+    pushAscii('0000000000 65535 f \n');
+    for (let i = 1; i < offsets.length; i++) {
+      pushAscii(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+    }
+    pushAscii(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
+
+    return new Blob(parts, { type: 'application/pdf' });
+  },
+
+  renderInvoiceCanvas: async function(order) {
+    const W = 1240;
+    const H = 1754;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D context unavailable');
+
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready.catch(() => {});
+    }
+    const logoImg = await this.loadLogoImage();
     const invoice = this.buildInvoiceData(order);
-    const itemsText = invoice.items
-      .map(item => `• ${item.name}: ${item.qty} × ₹${item.unitPrice} = ₹${item.lineTotal}`)
-      .join('\n');
+    const fontFamily = '"Mukta", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
-    const discountText = order.discountAmount > 0
-      ? `*कूपन सवलत (${order.appliedCoupon}):* - ₹${order.discountAmount}\n`
-      : '';
+    // Outer page & card
+    ctx.fillStyle = '#f7f3eb';
+    ctx.fillRect(0, 0, W, H);
+    this.drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 20, '#ffffff', '#c59b27', 3);
 
-    return '🚩 *मित्र क्रिएशन्स — ऑर्डर पावती (INVOICE)* 🚩\n' +
-      '————————————\n' +
-      '*इन्व्हॉइस / ऑर्डर क्र.:* ' + order.orderId + '\n' +
-      '*तारीख:* ' + invoice.dateIst + '\n' +
-      '*ग्राहक नाव:* ' + order.name + '\n' +
-      '*मोबाईल / व्हॉट्सअ‍ॅप:* ' + order.phone + '\n' +
-      '————————————\n' +
-      '*तपशील:*\n' + itemsText + '\n' +
-      '*उप-एकूण (Subtotal):* ₹' + order.subtotal + '\n' +
-      discountText +
-      '*डिलिव्हरी शुल्क:* ₹' + order.shippingFee + '\n' +
-      '*एकूण भरलेली रक्कम:* ₹' + order.totalAmount + '\n' +
-      '*पेमेंट स्थिती:* ' + order.paymentStatus + '\n' +
-      (order.utrNumber && order.utrNumber !== 'N/A' ? '*संदर्भ / Payment ID:* ' + order.utrNumber + '\n' : '') +
-      '————————————\n' +
-      '*डिलिव्हरी पत्ता:*\n' +
-      order.address + '\n' +
-      order.city + ', ' + order.district + ', ' + order.state + ' — ' + order.pincode + '\n' +
-      (order.notes ? '*विशेष सूचना:* ' + order.notes + '\n' : '') +
-      '————————————\n' +
-      'ऑनलाइन पेमेंट यशस्वी झाले असून ऑर्डर निश्चित झाली आहे. धन्यवाद!';
+    const leftX = 96;
+    const rightX = W - 96;
+    const contentW = rightX - leftX;
+
+    // Header
+    if (logoImg) {
+      ctx.drawImage(logoImg, leftX, 92, 92, 92);
+    } else {
+      this.drawRoundedRect(ctx, leftX, 92, 92, 92, 16, '#580808', '#c59b27', 2);
+      ctx.fillStyle = '#fff5de';
+      ctx.font = `700 32px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('MC', leftX + 46, 150);
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#580808';
+    ctx.font = `800 30px ${fontFamily}`;
+    ctx.fillText(`${CONFIG.brand.name} (${CONFIG.brand.marathiName})`, leftX + 114, 126);
+
+    ctx.fillStyle = '#5f564d';
+    ctx.font = `500 20px ${fontFamily}`;
+    ctx.fillText(`${CONFIG.brand.phone}  |  ${CONFIG.brand.email}`, leftX + 114, 158);
+    ctx.fillText('https://www.mitracreations.com', leftX + 114, 186);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#580808';
+    ctx.font = `800 28px ${fontFamily}`;
+    ctx.fillText('ORDER INVOICE', rightX, 124);
+
+    ctx.fillStyle = '#2b1b17';
+    ctx.font = `600 20px ${fontFamily}`;
+    ctx.fillText(`Invoice No: ${invoice.invoiceNo}`, rightX, 156);
+    ctx.fillText(`Date: ${invoice.dateIst} IST`, rightX, 184);
+
+    // Header divider
+    ctx.fillStyle = '#580808';
+    ctx.fillRect(leftX, 214, contentW, 4);
+
+    // Customer & Payment Boxes
+    const boxTop = 248;
+    const boxGap = 28;
+    const boxW = (contentW - boxGap) / 2;
+    const boxPad = 24;
+
+    ctx.font = `500 20px ${fontFamily}`;
+    const locationLine = [order.city, order.district, order.state].filter(Boolean).join(', ') +
+      (order.pincode ? ` — ${order.pincode}` : '');
+    const addressLines = [
+      ...this.wrapCanvasText(ctx, order.address || '', boxW - boxPad * 2),
+      ...this.wrapCanvasText(ctx, locationLine, boxW - boxPad * 2)
+    ];
+    const custLines = [
+      { text: order.name || '', bold: true },
+      { text: `Mobile / WhatsApp: +91 ${order.phone || ''}` },
+      ...(order.email ? [{ text: `Email: ${order.email}` }] : []),
+      ...addressLines.map(line => ({ text: line }))
+    ];
+    const payLines = [
+      { text: `Status: ${order.paymentStatus || 'Paid — Razorpay Verified'}`, bold: true },
+      ...(order.utrNumber && order.utrNumber !== 'N/A'
+        ? [{ text: `Payment ID: ${order.utrNumber}` }]
+        : []),
+      { text: `Delivery Method: ${order.deliveryPreference || 'Courier'}` },
+      { text: `Delivery Charges: ₹${order.shippingFee != null ? order.shippingFee : 0}` }
+    ];
+
+    const lineStep = 30;
+    const maxBoxLines = Math.max(custLines.length, payLines.length);
+    const boxH = Math.max(210, 74 + maxBoxLines * lineStep + 22);
+
+    this.drawRoundedRect(ctx, leftX, boxTop, boxW, boxH, 12, '#fcf9f2', '#eadcc2', 1.5);
+    this.drawRoundedRect(ctx, leftX + boxW + boxGap, boxTop, boxW, boxH, 12, '#fcf9f2', '#eadcc2', 1.5);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#8b5e18';
+    ctx.font = `800 18px ${fontFamily}`;
+    ctx.fillText('CUSTOMER & SHIPPING DETAILS', leftX + boxPad, boxTop + 38);
+    ctx.fillText('PAYMENT INFORMATION', leftX + boxW + boxGap + boxPad, boxTop + 38);
+
+    custLines.forEach((item, idx) => {
+      ctx.fillStyle = '#2b1b17';
+      ctx.font = `${item.bold ? '700' : '500'} 20px ${fontFamily}`;
+      ctx.fillText(item.text, leftX + boxPad, boxTop + 78 + idx * lineStep);
+    });
+
+    payLines.forEach((item, idx) => {
+      ctx.fillStyle = '#2b1b17';
+      ctx.font = `${item.bold ? '700' : '500'} 20px ${fontFamily}`;
+      ctx.fillText(item.text, leftX + boxW + boxGap + boxPad, boxTop + 78 + idx * lineStep);
+    });
+
+    // Items table
+    let y = boxTop + boxH + 42;
+    const rowH = 58;
+    const colDescX = leftX + 20;
+    const colQtyX = leftX + contentW * 0.62;
+    const colPriceX = leftX + contentW * 0.79;
+    const colAmtX = rightX - 20;
+
+    ctx.fillStyle = '#580808';
+    ctx.fillRect(leftX, y, contentW, 54);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 20px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('Item Description', colDescX, y + 34);
+    ctx.textAlign = 'center';
+    ctx.fillText('Qty', colQtyX, y + 34);
+    ctx.textAlign = 'right';
+    ctx.fillText('Price', colPriceX, y + 34);
+    ctx.fillText('Amount', colAmtX, y + 34);
+    y += 54;
+
+    const drawTableDivider = (posY, color, thickness) => {
+      ctx.fillStyle = color || '#eee4d2';
+      ctx.fillRect(leftX, posY, contentW, thickness || 1.5);
+    };
+
+    invoice.items.forEach(item => {
+      ctx.fillStyle = '#2b1b17';
+      ctx.font = `500 20px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(item.name, colDescX, y + 37);
+      ctx.textAlign = 'center';
+      ctx.fillText(String(item.qty), colQtyX, y + 37);
+      ctx.textAlign = 'right';
+      ctx.fillText(`₹${item.unitPrice}`, colPriceX, y + 37);
+      ctx.font = `700 20px ${fontFamily}`;
+      ctx.fillText(`₹${item.lineTotal}`, colAmtX, y + 37);
+      y += rowH;
+      drawTableDivider(y);
+    });
+
+    const drawSummaryRow = (label, value, color, bold) => {
+      ctx.fillStyle = color || '#2b1b17';
+      ctx.font = `${bold ? '700' : '500'} 20px ${fontFamily}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(label, colPriceX, y + 37);
+      ctx.fillText(value, colAmtX, y + 37);
+      y += 52;
+      drawTableDivider(y);
+    };
+
+    drawSummaryRow('Subtotal', `₹${order.subtotal}`);
+    if (order.discountAmount > 0) {
+      drawSummaryRow(`Coupon Discount (${order.appliedCoupon})`, `- ₹${order.discountAmount}`, '#15803d');
+    }
+    drawSummaryRow('Delivery Charges', `₹${order.shippingFee != null ? order.shippingFee : 0}`);
+
+    // Grand total row
+    ctx.fillStyle = '#580808';
+    ctx.fillRect(leftX, y, contentW, 3);
+    ctx.fillStyle = '#fcf9f2';
+    ctx.fillRect(leftX, y + 3, contentW, 64);
+    ctx.fillStyle = '#580808';
+    ctx.font = `800 25px ${fontFamily}`;
+    ctx.textAlign = 'right';
+    ctx.fillText('Total Paid', colPriceX, y + 44);
+    ctx.fillText(`₹${order.totalAmount}`, colAmtX, y + 44);
+    y += 96;
+
+    // Shipping & customer note box
+    ctx.font = `500 18px ${fontFamily}`;
+    const noteText = `Shipping Note: ${(CONFIG.shipping && CONFIG.shipping.policyNotice) || ''}` +
+      (order.notes ? `   |   Customer Note: ${order.notes}` : '');
+    const noteLines = this.wrapCanvasText(ctx, noteText, contentW - 44);
+    const noteBoxH = Math.max(76, 36 + noteLines.length * 26);
+
+    this.drawRoundedRect(ctx, leftX, y, contentW, noteBoxH, 8, '#fcf9f2', '#eadcc2', 1);
+    ctx.fillStyle = '#580808';
+    ctx.fillRect(leftX, y, 5, noteBoxH);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#554c43';
+    noteLines.forEach((line, idx) => {
+      ctx.fillText(line, leftX + 22, y + 34 + idx * 26);
+    });
+
+    // Footer
+    const footerY = H - 108;
+    ctx.strokeStyle = '#d8cdbc';
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(leftX, footerY - 26);
+    ctx.lineTo(rightX, footerY - 26);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6f655a';
+    ctx.font = `500 18px ${fontFamily}`;
+    ctx.fillText(
+      `Thank you for supporting Mitra Creations! For order updates, contact ${CONFIG.brand.phone} or ${CONFIG.brand.email}.`,
+      W / 2,
+      footerY + 8
+    );
+
+    return canvas;
+  },
+
+  prepareInvoicePdf: function(order) {
+    if (!order || !order.orderId) {
+      return Promise.reject(new Error('Invalid order for invoice'));
+    }
+    if (this._pdfCache[order.orderId]) {
+      return this._pdfCache[order.orderId];
+    }
+
+    const filename = `Mitra-Creations-Invoice-${order.orderId}.pdf`;
+    const promise = this.renderInvoiceCanvas(order).then(canvas => {
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const blob = this.buildPdfFromJpegDataUrl(dataUrl, canvas.width, canvas.height);
+      const result = { orderId: order.orderId, blob, filename };
+      this._preparedPdf = result;
+      return result;
+    }).catch(err => {
+      delete this._pdfCache[order.orderId];
+      throw err;
+    });
+
+    this._pdfCache[order.orderId] = promise;
+    return promise;
+  },
+
+  triggerBlobDownload: function(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      if (link.parentNode) link.parentNode.removeChild(link);
+    }, 1000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return url;
+  },
+
+  downloadPdfInvoice: async function(order) {
+    if (!order || !order.orderId) return;
+
+    const isIOS = typeof navigator !== 'undefined' && (
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    );
+
+    let prepared = this._preparedPdf && this._preparedPdf.orderId === order.orderId
+      ? this._preparedPdf
+      : null;
+
+    try {
+      if (!prepared) {
+        prepared = await this.prepareInvoicePdf(order);
+      }
+
+      const { blob, filename } = prepared;
+
+      // On iOS Safari / WebViews, Web Share Sheet lets users tap "Save to Files" directly;
+      // otherwise open the PDF blob in a viewer tab as fallback.
+      if (isIOS && typeof File !== 'undefined' && navigator.canShare && navigator.share) {
+        try {
+          const pdfFile = new File([blob], filename, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({
+              files: [pdfFile],
+              title: filename
+            });
+            return;
+          }
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === 'AbortError') return;
+        }
+      }
+
+      const blobUrl = this.triggerBlobDownload(blob, filename);
+
+      if (isIOS) {
+        const opened = window.open(blobUrl, '_blank');
+        if (!opened) {
+          this.openInlineReceiptPreview(order);
+        }
+      }
+    } catch (err) {
+      console.warn('PDF generation fallback:', err);
+      this.openInlineReceiptPreview(order);
+    }
   },
 
   buildPrintableHtml: function(order) {
@@ -235,34 +634,58 @@ const InvoiceManager = {
     </div>
 
     <div class="footer">
-      Thank you for supporting Mitra Creations! For order updates, WhatsApp us on ${esc(CONFIG.brand.phone)}.
+      Thank you for supporting Mitra Creations! Contact us on ${esc(CONFIG.brand.phone)} or ${esc(CONFIG.brand.email)}.
     </div>
   </div>
 </body>
 </html>`;
   },
 
-  openPrintableInvoice: function(order) {
+  openInlineReceiptPreview: function(order) {
     const html = this.buildPrintableHtml(order);
-    const win = window.open('', '_blank');
-    if (win) {
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-      win.focus();
-      return;
+    let overlay = document.getElementById('inline-receipt-modal');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'inline-receipt-modal';
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML =
+        '<div class="modal-card" style="max-width:820px; width:100%; height:88vh; display:flex; flex-direction:column; overflow:hidden; padding:0;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#580808; color:#fff;">' +
+            '<strong style="font-size:0.95rem;">पावती (Order Receipt)</strong>' +
+            '<div style="display:flex; gap:8px; align-items:center;">' +
+              '<button type="button" id="inline-receipt-download-html" style="border:1px solid #c59b27; background:#fff; color:#580808; border-radius:6px; padding:6px 12px; font-weight:700; cursor:pointer; font-size:0.8rem;">HTML सेव्ह करा</button>' +
+              '<button type="button" id="inline-receipt-close" style="border:none; background:rgba(255,255,255,0.2); color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1rem;">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<iframe id="inline-receipt-frame" style="flex:1; width:100%; border:0; background:#f7f3eb;" title="Order Receipt"></iframe>' +
+        '</div>';
+      document.body.appendChild(overlay);
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target.id === 'inline-receipt-close') {
+          overlay.classList.remove('active');
+        }
+      });
     }
 
-    // Fallback if browser blocks popups: download printable HTML invoice file
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Invoice-${order.orderId}.html`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const frame = document.getElementById('inline-receipt-frame');
+    if (frame) {
+      frame.srcdoc = html;
+    }
+
+    const htmlBtn = document.getElementById('inline-receipt-download-html');
+    if (htmlBtn) {
+      htmlBtn.onclick = () => {
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        this.triggerBlobDownload(blob, `Invoice-${order.orderId}.html`);
+      };
+    }
+
+    overlay.classList.add('active');
+  },
+
+  openPrintableInvoice: function(order) {
+    return this.downloadPdfInvoice(order);
   }
 };
 

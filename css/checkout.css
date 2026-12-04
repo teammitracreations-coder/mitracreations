@@ -503,6 +503,70 @@
   color: var(--color-text-secondary);
 }
 
+.success-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin: 0 0 14px;
+  padding: 16px;
+  background: #faf6ed;
+  border: 1px solid #eadcc2;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.success-details-grid > div {
+  min-width: 0;
+}
+
+.success-details-grid span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 2px;
+}
+
+.success-details-grid strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--color-charcoal);
+  word-break: break-word;
+}
+
+.success-email-status {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: #2e7d32;
+  line-height: 1.5;
+}
+
+.modal-action-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .checkout-success-modal .order-success-card {
+    padding: 28px 18px 24px;
+  }
+
+  .success-details-grid {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .modal-secondary-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
 .policy-modal-card {
   max-width: 560px;
   padding: 32px;

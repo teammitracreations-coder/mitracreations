@@ -48,6 +48,7 @@ const CONFIG = {
   invoice: {
     sendEndpoint: "/api/send-invoice",
     smsEndpoint: "/api/send-sms",
+    whatsappEnabled: false,
     smsEnabled: false
   },
 

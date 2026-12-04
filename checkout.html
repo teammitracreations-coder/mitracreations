@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=33">
   <link rel="stylesheet" href="css/components.css?v=20">
-  <link rel="stylesheet" href="css/checkout.css?v=3">
+  <link rel="stylesheet" href="css/checkout.css?v=4">
   <link rel="icon" type="image/png" href="assets/images/logo.png">
 </head>
 <body class="checkout-page">
@@ -57,7 +57,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="cust-phone">मोबाईल / WhatsApp <span class="required">*</span></label>
-              <input type="tel" id="cust-phone" class="form-control" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 अंकी नंबर" required>
+              <input type="tel" id="cust-phone" class="form-control" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="10 अंकी नंबर" required>
             </div>
             <div class="form-group">
               <label class="form-label" for="cust-email">ईमेल <span class="required">*</span></label>
@@ -89,7 +89,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="cust-pincode">पिन कोड <span class="required">*</span></label>
-              <input type="text" id="cust-pincode" class="form-control" inputmode="numeric" maxlength="6" autocomplete="postal-code" required>
+              <input type="text" id="cust-pincode" class="form-control" inputmode="numeric" maxlength="8" autocomplete="postal-code" required>
             </div>
             <div class="form-group">
               <label class="form-label" for="cust-state">राज्य / केंद्रशासित प्रदेश <span class="required">*</span></label>
@@ -238,10 +238,13 @@
           <div><span>डिलिव्हरी</span><strong id="success-delivery-city"></strong></div>
           <div><span>पेमेंट</span><strong id="success-payment-status"></strong></div>
         </div>
-        <p id="success-whatsapp-status"></p>
+        <p id="success-email-status" class="success-email-status"></p>
         <div class="modal-action-row">
-          <button type="button" class="btn btn-secondary" id="btn-modal-invoice">इनव्हॉइस</button>
-          <button type="button" class="btn btn-royal" id="btn-modal-whatsapp">WhatsApp</button>
+          <button type="button" class="btn btn-royal btn-block" id="btn-modal-invoice">📥 पावती डाउनलोड करा (Download PDF)</button>
+          <div class="modal-secondary-actions">
+            <button type="button" class="btn btn-secondary" id="btn-modal-view-receipt">🧾 पावती पहा</button>
+            <button type="button" class="btn btn-secondary" id="btn-modal-done" onclick="document.getElementById('order-success-modal').classList.remove('active')">पूर्ण झाले</button>
+          </div>
         </div>
       </div>
     </div>
@@ -256,9 +259,9 @@
   </div>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/config.js?v=11"></script>
-  <script src="js/invoice.js?v=5"></script>
-  <script src="js/order.js?v=14"></script>
+  <script src="js/config.js?v=12"></script>
+  <script src="js/invoice.js?v=6"></script>
+  <script src="js/order.js?v=15"></script>
   <script src="js/checkout.js?v=1"></script>
 </body>
 </html>

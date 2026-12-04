@@ -382,9 +382,14 @@ const OrderManager = {
         return;
       }
 
-      // Validate Phone
-      const cleanPhone = phone.replace(/[^0-9]/g, '');
-      if (cleanPhone.length < 10) {
+      // Validate & normalize Indian 10-digit mobile number (handles +91 or leading 0 autofill)
+      let cleanPhone = phone.replace(/[^0-9]/g, '');
+      if (cleanPhone.length === 12 && cleanPhone.startsWith('91')) {
+        cleanPhone = cleanPhone.slice(2);
+      } else if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) {
+        cleanPhone = cleanPhone.slice(1);
+      }
+      if (cleanPhone.length !== 10) {
         alert('कृपया वैध १० अंकी मोबाईल / व्हॉट्सअ‍ॅप नंबर प्रविष्ट करा.');
         document.getElementById('cust-phone').focus();
         return;
@@ -508,6 +513,7 @@ const OrderManager = {
         await fetch(CONFIG.googleSheets.webhookUrl.trim(), {
           method: 'POST',
           mode: 'no-cors',
+          keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(sheetsPayload)
         });
@@ -518,14 +524,6 @@ const OrderManager = {
 
     this.state.lastSubmittedOrder = orderData;
     this.showSuccessModal(orderData);
-    this.sendWhatsAppInvoice(orderData);
-    if (
-      CONFIG.invoice &&
-      CONFIG.invoice.smsEnabled &&
-      orderData.paymentStatus === 'Paid — Razorpay Verified'
-    ) {
-      this.sendPaymentSms(orderData);
-    }
 
     form.reset();
     this.setSelection(0, 0, 0);
@@ -862,19 +860,34 @@ const OrderManager = {
         : order.paymentStatus;
     }
 
+    const emailStatusEl = document.getElementById('success-email-status') || document.getElementById('success-whatsapp-status');
+    if (emailStatusEl) {
+      emailStatusEl.textContent = (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && order.email)
+        ? `📧 PDF पावती आपल्या ईमेलवर (${order.email}) पाठवली आहे. खालील बटनावरूनही थेट PDF डाउनलोड करू शकता.`
+        : '📄 खालील बटनावरून आपली पावती (PDF) डाउनलोड करा.';
+    }
+
+    if (typeof InvoiceManager !== 'undefined' && InvoiceManager.prepareInvoicePdf) {
+      InvoiceManager.prepareInvoicePdf(order).catch(err => {
+        console.warn('PDF prebuild note:', err);
+      });
+    }
+
     const invoiceBtn = document.getElementById('btn-modal-invoice');
     if (invoiceBtn) {
       invoiceBtn.onclick = () => {
-        if (typeof InvoiceManager !== 'undefined' && InvoiceManager.openPrintableInvoice) {
-          InvoiceManager.openPrintableInvoice(order);
+        if (typeof InvoiceManager !== 'undefined' && InvoiceManager.downloadPdfInvoice) {
+          InvoiceManager.downloadPdfInvoice(order);
         }
       };
     }
 
-    const waBtn = document.getElementById('btn-modal-whatsapp');
-    if (waBtn) {
-      waBtn.onclick = () => {
-        this.openWhatsAppOrder(order);
+    const viewReceiptBtn = document.getElementById('btn-modal-view-receipt');
+    if (viewReceiptBtn) {
+      viewReceiptBtn.onclick = () => {
+        if (typeof InvoiceManager !== 'undefined' && InvoiceManager.openInlineReceiptPreview) {
+          InvoiceManager.openInlineReceiptPreview(order);
+        }
       };
     }
 
