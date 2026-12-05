@@ -212,7 +212,7 @@
 
           <label class="checkout-consent">
             <input type="checkbox" id="consent-checkbox" required>
-            <span>मी दिलेली माहिती अचूक असल्याची खात्री देतो/देते आणि <a href="#" id="open-privacy-policy">गोपनीयता धोरण</a> मान्य करतो/करते.</span>
+            <span>मी दिलेली माहिती अचूक असल्याची खात्री देतो/देते, <a href="#" id="open-privacy-policy">गोपनीयता धोरण</a> मान्य करतो/करते आणि ऑर्डर निश्चित झाल्यानंतर <strong>परतावा (No Refund Policy) लागू नाही</strong> हे मला मान्य आहे.</span>
           </label>
 
           <button type="submit" class="btn btn-royal btn-block checkout-submit" id="btn-submit-order">
@@ -253,14 +253,15 @@
   <div class="modal-overlay" id="privacy-policy-modal">
     <div class="modal-card policy-modal-card">
       <button class="modal-close-btn" aria-label="Close">✕</button>
-      <h3>गोपनीयता धोरण</h3>
+      <h3>गोपनीयता व परतावा धोरण</h3>
       <p>तुमची माहिती केवळ ऑर्डर, पेमेंट, डिलिव्हरी आणि इनव्हॉइससाठी वापरली जाते. ती अनधिकृत त्रयस्थ पक्षाला विकली किंवा शेअर केली जात नाही.</p>
+      <p style="margin-top: 10px;"><strong>परतावा धोरण (No Refund Policy):</strong> एकदा ऑनलाइन पेमेंट पूर्ण होऊन ऑर्डर निश्चित झाल्यावर ऑर्डर रद्द करता येणार नाही व कोणताही परतावा (Refund) दिला जाणार नाही.</p>
     </div>
   </div>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="js/config.js?v=13"></script>
-  <script src="js/invoice.js?v=7"></script>
+  <script src="js/invoice.js?v=8"></script>
   <script src="js/order.js?v=16"></script>
   <script src="js/checkout.js?v=1"></script>
   <script>

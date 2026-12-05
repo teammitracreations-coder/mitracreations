@@ -41,7 +41,7 @@ const InvoiceManager = {
     const items = [];
     if (order.shivsmaranQty > 0) {
       items.push({
-        name: 'शिवस्मरण दिनदर्शिका (Shivsmaran Desk Calendar)',
+        name: 'Shivsmaran (2027-2028)',
         qty: order.shivsmaranQty,
         unitPrice: shivPrice,
         lineTotal: order.shivsmaranQty * shivPrice
@@ -49,7 +49,7 @@ const InvoiceManager = {
     }
     if (order.shambhusmaranQty > 0) {
       items.push({
-        name: 'शंभूस्मरण दिनदर्शिका (Shambhusmaran Desk Calendar)',
+        name: 'Shambhusmaran (2027-2028)',
         qty: order.shambhusmaranQty,
         unitPrice: shambhuPrice,
         lineTotal: order.shambhusmaranQty * shambhuPrice
@@ -57,7 +57,7 @@ const InvoiceManager = {
     }
     if (order.comboQty > 0) {
       items.push({
-        name: 'शिवस्मरण + शंभूस्मरण कॉम्बो (Combo Set)',
+        name: 'Shivsmaran + Shambhusmaran Combo (2027-2028)',
         qty: order.comboQty,
         unitPrice: comboPrice,
         lineTotal: order.comboQty * comboPrice
@@ -307,7 +307,7 @@ const InvoiceManager = {
         ? [{ text: `Payment ID: ${order.utrNumber}` }]
         : []),
       { text: `Delivery Method: ${order.deliveryPreference || 'Courier'}` },
-      { text: `Delivery Charges: ₹${order.shippingFee != null ? order.shippingFee : 0}` }
+      { text: `Courier Fee: ₹${order.shippingFee != null ? order.shippingFee : 0}` }
     ];
 
     const lineStep = 30;
@@ -390,7 +390,7 @@ const InvoiceManager = {
     if (order.discountAmount > 0) {
       drawSummaryRow(`Coupon Discount (${order.appliedCoupon})`, `- ₹${order.discountAmount}`, '#15803d');
     }
-    drawSummaryRow('Delivery Charges', `₹${order.shippingFee != null ? order.shippingFee : 0}`);
+    drawSummaryRow('Courier Fee', `₹${order.shippingFee != null ? order.shippingFee : 0}`);
 
     // Grand total row
     ctx.fillStyle = '#580808';
@@ -708,7 +708,7 @@ const InvoiceManager = {
         <div><strong>Status:</strong> ${esc(order.paymentStatus)}</div>
         ${order.utrNumber && order.utrNumber !== 'N/A' ? `<div><strong>Transaction / Ref ID:</strong> ${esc(order.utrNumber)}</div>` : ''}
         <div><strong>Delivery Method:</strong> ${esc(order.deliveryPreference || 'Courier')}</div>
-        <div><strong>Delivery Charges:</strong> ₹${esc(order.shippingFee)}</div>
+        <div><strong>Courier Fee:</strong> ₹${esc(order.shippingFee)}</div>
       </div>
     </div>
 
@@ -729,7 +729,7 @@ const InvoiceManager = {
         </tr>
         ${discountRow}
         <tr>
-          <td colspan="3" style="text-align:right;">Delivery Charges</td>
+          <td colspan="3" style="text-align:right;">Courier Fee</td>
           <td style="text-align:right;">₹${esc(order.shippingFee)}</td>
         </tr>
         <tr class="total-row">

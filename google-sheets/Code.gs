@@ -234,7 +234,10 @@ function doPost(e) {
     var subtotal = Number(data.subtotal) || 0;
     var appliedCoupon = data.appliedCoupon || "None";
     var discountAmount = Number(data.discountAmount) || 0;
-    var shippingStatus = data.shippingStatus || "पडताळणीनंतर निश्चित होईल";
+    var shippingFee = (data.shippingFee !== undefined && data.shippingFee !== null && data.shippingFee !== "")
+      ? Number(data.shippingFee)
+      : (String(state).trim().toLowerCase() === "maharashtra" ? 30 : 50);
+    var shippingStatus = data.shippingStatus || ("₹" + shippingFee);
     var totalAmount = Number(data.totalAmount) || 0;
     var paymentStatus = data.paymentStatus || "Not Paid Yet";
     var utrNumber = data.utrNumber || "N/A";
@@ -301,6 +304,7 @@ function doPost(e) {
         subtotal: subtotal,
         appliedCoupon: appliedCoupon,
         discountAmount: discountAmount,
+        shippingFee: shippingFee,
         shippingStatus: shippingStatus,
         totalAmount: totalAmount,
         paymentStatus: paymentStatus,
@@ -430,7 +434,7 @@ function buildInvoiceHtml_(inv) {
     var shivTotal = inv.shivsmaranQty * RZP_PRODUCTS.shivsmaran.price;
     rowsHtml +=
       "<tr>" +
-        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shivsmaran Desk Calendar (2026-2027)</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shivsmaran (2027-2028)</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:center;'>" + inv.shivsmaranQty + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right;'>Rs. " + RZP_PRODUCTS.shivsmaran.price + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right; font-weight:bold;'>Rs. " + shivTotal + "</td>" +
@@ -441,7 +445,7 @@ function buildInvoiceHtml_(inv) {
     var shambhuTotal = inv.shambhusmaranQty * RZP_PRODUCTS.shambhusmaran.price;
     rowsHtml +=
       "<tr>" +
-        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shambhusmaran Desk Calendar (2026-2027)</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shambhusmaran (2027-2028)</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:center;'>" + inv.shambhusmaranQty + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right;'>Rs. " + RZP_PRODUCTS.shambhusmaran.price + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right; font-weight:bold;'>Rs. " + shambhuTotal + "</td>" +
@@ -452,7 +456,7 @@ function buildInvoiceHtml_(inv) {
     var comboTotal = inv.comboQty * RZP_PRODUCTS.combo.price;
     rowsHtml +=
       "<tr>" +
-        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shivsmaran + Shambhusmaran Combo (2026-2027)</td>" +
+        "<td style='padding:10px 12px; border-bottom:1px solid #eee;'>Shivsmaran + Shambhusmaran Combo (2027-2028)</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:center;'>" + inv.comboQty + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right;'>Rs. " + RZP_PRODUCTS.combo.price + "</td>" +
         "<td style='padding:10px 12px; border-bottom:1px solid #eee; text-align:right; font-weight:bold;'>Rs. " + comboTotal + "</td>" +
@@ -502,7 +506,7 @@ function buildInvoiceHtml_(inv) {
               "<div><strong>Status:</strong> " + esc(inv.paymentStatus) + "</div>" +
               (inv.utrNumber && inv.utrNumber !== "N/A" ? "<div><strong>Transaction / Ref ID:</strong> " + esc(inv.utrNumber) + "</div>" : "") +
               "<div><strong>Delivery Method:</strong> " + esc(inv.deliveryPreference || "Courier") + "</div>" +
-              "<div><strong>Delivery Charges:</strong> " + esc(inv.shippingStatus) + "</div>" +
+              "<div><strong>Courier Fee:</strong> Rs. " + esc(inv.shippingFee != null ? inv.shippingFee : String(inv.shippingStatus || "").replace(/[^0-9.]/g, "")) + "</div>" +
             "</td>" +
           "</tr>" +
         "</table>" +
@@ -524,8 +528,8 @@ function buildInvoiceHtml_(inv) {
             "</tr>" +
             discountRowHtml +
             "<tr>" +
-              "<td colspan='3' style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>Delivery Charges</td>" +
-              "<td style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>" + esc(inv.shippingStatus) + "</td>" +
+              "<td colspan='3' style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>Courier Fee</td>" +
+              "<td style='padding:9px 12px; text-align:right; border-bottom:1px solid #eee;'>Rs. " + esc(inv.shippingFee != null ? inv.shippingFee : String(inv.shippingStatus || "").replace(/[^0-9.]/g, "")) + "</td>" +
             "</tr>" +
             "<tr style='background:#fcf9f2;'>" +
               "<td colspan='3' style='padding:11px 12px; text-align:right; font-weight:bold; font-size:15px; color:#580808; border-top:2px solid #580808;'>Total Paid</td>" +
@@ -535,7 +539,7 @@ function buildInvoiceHtml_(inv) {
         "</table>" +
 
         "<div style='font-size:11px; color:#555; background:#fcf9f2; border-left:3px solid #c59b27; padding:10px 12px;'>" +
-          "<strong>Shipping Note:</strong> Shipping charges may vary depending on delivery location and order quantity. Our team will confirm courier charges before final dispatch." +
+          "<strong>Shipping Note:</strong> Delivery is Rs. 30 within Maharashtra and Rs. 50 for all other Indian states and Union Territories." +
           (inv.notes ? "<br><br><strong>Customer Note:</strong> " + esc(inv.notes) : "") +
         "</div>" +
 
@@ -569,7 +573,7 @@ function sendInvoiceEmails_(inv) {
       "Mitra Creations — Order Invoice (" + inv.orderId + ")\n" +
       "Customer: " + inv.name + "\n" +
       "Mobile / WhatsApp: +91 " + inv.phone + "\n" +
-      "Total Calendar Amount: Rs. " + inv.totalAmount + " (+ courier charges TBD)\n" +
+      "Total Paid (including courier fee): Rs. " + inv.totalAmount + "\n" +
       "Payment Status: " + inv.paymentStatus + "\n" +
       (inv.utrNumber && inv.utrNumber !== "N/A" ? "Transaction / Ref ID: " + inv.utrNumber + "\n" : "") +
       "Delivery Address: " + inv.address + ", " + inv.city + ", " + inv.state + " - " + inv.pincode + "\n\n" +
