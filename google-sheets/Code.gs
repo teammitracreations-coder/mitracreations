@@ -538,10 +538,11 @@ function buildInvoiceHtml_(inv) {
           "</tbody>" +
         "</table>" +
 
-        "<div style='font-size:11px; color:#555; background:#fcf9f2; border-left:3px solid #c59b27; padding:10px 12px;'>" +
-          "<strong>Shipping Note:</strong> Delivery is Rs. 30 within Maharashtra and Rs. 50 for all other Indian states and Union Territories." +
-          (inv.notes ? "<br><br><strong>Customer Note:</strong> " + esc(inv.notes) : "") +
-        "</div>" +
+        (inv.notes
+          ? "<div style='font-size:11px; color:#555; background:#fcf9f2; border-left:3px solid #c59b27; padding:10px 12px;'>" +
+              "<strong>Customer Note:</strong> " + esc(inv.notes) +
+            "</div>"
+          : "") +
 
         "<div style='margin-top:18px; text-align:center; font-size:11px; color:#777; border-top:1px dashed #ccc; padding-top:10px;'>" +
           "Thank you for ordering from Mitra Creations! Contact: " + esc(BRAND_PHONE) + " | " + esc(OWNER_EMAIL) +

@@ -404,21 +404,22 @@ const InvoiceManager = {
     ctx.fillText(`₹${order.totalAmount}`, colAmtX, y + 44);
     y += 96;
 
-    // Shipping & customer note box
-    ctx.font = `500 18px ${fontFamily}`;
-    const noteText = `Shipping Note: ${(CONFIG.shipping && CONFIG.shipping.policyNotice) || ''}` +
-      (order.notes ? `   |   Customer Note: ${order.notes}` : '');
-    const noteLines = this.wrapCanvasText(ctx, noteText, contentW - 44);
-    const noteBoxH = Math.max(76, 36 + noteLines.length * 26);
+    // Customer note box (shown only when customer added notes)
+    if (order.notes) {
+      ctx.font = `500 18px ${fontFamily}`;
+      const noteText = `Customer Note: ${order.notes}`;
+      const noteLines = this.wrapCanvasText(ctx, noteText, contentW - 44);
+      const noteBoxH = Math.max(76, 36 + noteLines.length * 26);
 
-    this.drawRoundedRect(ctx, leftX, y, contentW, noteBoxH, 8, '#fcf9f2', '#eadcc2', 1);
-    ctx.fillStyle = '#580808';
-    ctx.fillRect(leftX, y, 5, noteBoxH);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#554c43';
-    noteLines.forEach((line, idx) => {
-      ctx.fillText(line, leftX + 22, y + 34 + idx * 26);
-    });
+      this.drawRoundedRect(ctx, leftX, y, contentW, noteBoxH, 8, '#fcf9f2', '#eadcc2', 1);
+      ctx.fillStyle = '#580808';
+      ctx.fillRect(leftX, y, 5, noteBoxH);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#554c43';
+      noteLines.forEach((line, idx) => {
+        ctx.fillText(line, leftX + 22, y + 34 + idx * 26);
+      });
+    }
 
     // Footer
     const footerY = H - 108;
@@ -739,10 +740,7 @@ const InvoiceManager = {
       </tbody>
     </table>
 
-    <div class="note">
-      <strong>Shipping Note:</strong> ${esc(CONFIG.shipping.policyNotice)}
-      ${order.notes ? `<br><br><strong>Customer Note:</strong> ${esc(order.notes)}` : ''}
-    </div>
+    ${order.notes ? `<div class="note"><strong>Customer Note:</strong> ${esc(order.notes)}</div>` : ''}
 
     <div class="footer">
       Thank you for supporting Mitra Creations! Contact us on ${esc(CONFIG.brand.phone)} or ${esc(CONFIG.brand.email)}.
