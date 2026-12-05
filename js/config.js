@@ -88,7 +88,7 @@ const CONFIG = {
       englishName: "Shivsmaran Desk Calendar",
       originalPrice: 400,
       price: 249,
-      coverImage: "assets/images/Marathi portrait desk calendar mockup.png",
+      coverImage: "assets/images/Marathi portrait desk calendar mockup.webp",
       description: "छत्रपती शिवाजी महाराजांचे कार्य, विचार आणि स्वराज्याच्या प्रेरणादायी इतिहासाचे स्मरण करून देणारी दिनदर्शिका."
     },
 
@@ -98,7 +98,7 @@ const CONFIG = {
       englishName: "Shambhusmaran Desk Calendar",
       originalPrice: 400,
       price: 249,
-      coverImage: "assets/images/Shambhusmaran portrait desk calendar mockup.png",
+      coverImage: "assets/images/Shambhusmaran portrait desk calendar mockup.webp",
       description: "छत्रपती संभाजी महाराजांचे शौर्य, स्वाभिमान आणि प्रेरणादायी इतिहास जपणारी दिनदर्शिका."
     },
 
