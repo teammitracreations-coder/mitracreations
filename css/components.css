@@ -1,6 +1,6 @@
 /* ==========================================================================
    MITRA CREATIONS - COMPONENTS STYLESHEET
-   Modals, Lightbox, Toasts, Drawers, Reviews
+   Modals, Lightbox, Toasts, Reviews
    ========================================================================== */
 
 /* ==========================================================================
@@ -313,86 +313,6 @@
 .review-author-info span {
   font-size: 0.8rem;
   color: var(--color-text-muted);
-}
-
-/* ==========================================================================
-   OWNER / ADMIN DRAWER (FOR TESTING GOOGLE SHEETS & VIEWING ORDERS)
-   ========================================================================== */
-.admin-drawer {
-  position: fixed;
-  top: 0;
-  right: -420px;
-  width: 100%;
-  max-width: 400px;
-  height: 100%;
-  background-color: #FFFFFF;
-  border-left: 3px solid var(--color-gold);
-  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.25);
-  z-index: 1500;
-  transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  display: flex;
-  flex-direction: column;
-}
-
-.admin-drawer.open {
-  right: 0;
-}
-
-.admin-drawer-header {
-  background: var(--color-maroon-primary);
-  color: #FFF;
-  padding: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.admin-drawer-header h4 {
-  color: var(--color-gold-light);
-  font-size: 1.15rem;
-}
-
-.admin-drawer-body {
-  padding: 20px;
-  flex-grow: 1;
-  overflow-y: auto;
-}
-
-.admin-box {
-  background-color: #F8F4EC;
-  border: 1px solid var(--color-border);
-  border-radius: var(--border-radius-sm);
-  padding: 16px;
-  margin-bottom: 20px;
-}
-
-.admin-box h5 {
-  font-size: 0.9rem;
-  color: var(--color-maroon-dark);
-  margin-bottom: 8px;
-}
-
-.status-indicator {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: #9E9E9E;
-}
-
-.status-dot.connected {
-  background-color: #4CAF50;
-}
-
-.status-dot.disconnected {
-  background-color: #F44336;
 }
 
 @media (max-width: 992px) {

@@ -19,7 +19,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/style.css?v=33">
-  <link rel="stylesheet" href="css/components.css?v=29">
+  <link rel="stylesheet" href="css/components.css?v=30">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="assets/images/logo.png">
@@ -621,9 +621,6 @@
 
       <div class="footer-bottom">
         <p>© २०२६–२०२७ मित्र क्रिएशन्स (MITRA CREATIONS). सर्व हक्क सुरक्षित.</p>
-        <a href="#" id="open-admin-drawer" style="color:#C49A45; font-size:0.72rem; text-decoration:underline; margin-top:6px; display:inline-block;">
-          ⚙️ व्यवस्थापक (Admin)
-        </a>
       </div>
     </div>
   </footer>
@@ -697,13 +694,13 @@
         <p id="success-email-status" style="font-size:0.85rem; color:#4b5563; margin:0 0 12px; min-height:1.2em;"></p>
 
         <div class="order-success-actions">
-          <button class="btn btn-royal btn-block" id="btn-modal-invoice">
+          <button type="button" class="btn btn-royal btn-block" id="btn-modal-invoice">
             📥 पावती डाउनलोड करा (Download PDF)
           </button>
-          <button class="btn btn-secondary btn-block" id="btn-modal-view-receipt">
+          <button type="button" class="btn btn-secondary btn-block" id="btn-modal-view-receipt">
             🧾 पावती पहा (View Receipt)
           </button>
-          <button class="btn btn-secondary btn-block" onclick="document.getElementById('order-success-modal').classList.remove('active')">
+          <button type="button" class="btn btn-secondary btn-block" onclick="document.getElementById('order-success-modal').classList.remove('active')">
             पूर्ण झाले (Done)
           </button>
         </div>
@@ -732,40 +729,12 @@
     </div>
   </div>
 
-  <!-- ADMIN DRAWER -->
-  <div class="admin-drawer" id="admin-drawer">
-    <div class="admin-drawer-header">
-      <h4>⚙️ Admin Panel</h4>
-      <button id="close-admin-drawer" style="background:none; border:none; color:#FFF; font-size:1.3rem; cursor:pointer;">✕</button>
-    </div>
-    <div class="admin-drawer-body">
-      <div class="admin-box">
-        <h5>📊 Google Sheets Connection</h5>
-        <div class="status-indicator" style="margin-bottom:10px;">
-          <span class="status-dot" id="sheets-status-dot"></span>
-          <span id="sheets-status-text">Click test button to check</span>
-        </div>
-        <button class="btn btn-secondary btn-sm btn-block" id="btn-test-sheets-connection">
-          🔍 Test Connection
-        </button>
-      </div>
-
-      <div class="admin-box">
-        <h5>📦 Recent Orders</h5>
-        <div id="admin-recent-orders" style="max-height:220px; overflow-y:auto; margin-bottom:10px;"></div>
-        <button class="btn btn-royal btn-sm btn-block" id="btn-export-orders-csv">
-          📥 Export to CSV
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Scripts -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="js/config.js?v=12"></script>
-  <script src="js/invoice.js?v=6"></script>
-  <script src="js/order.js?v=15"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/invoice.js?v=7"></script>
+  <script src="js/order.js?v=16"></script>
+  <script src="js/app.js?v=13"></script>
 
 </body>
 </html>

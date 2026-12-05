@@ -2,7 +2,7 @@
  * =========================================================================
  * MITRA CREATIONS - APP USER INTERFACE INTERACTIONS
  * =========================================================================
- * Lightbox, gallery tabs, UPI clipboard copy, and admin drawer
+ * Lightbox, gallery tabs, and UPI clipboard copy
  * =========================================================================
  */
 
@@ -226,113 +226,4 @@ document.addEventListener('DOMContentLoaded', function() {
       setTimeout(() => toast.remove(), 300);
     }, 3500);
   };
-
-  // 7. Business Owner Admin Drawer (Shortcut: Alt + O or click footer link)
-  const adminDrawer = document.getElementById('admin-drawer');
-  const openAdminBtn = document.getElementById('open-admin-drawer');
-  const closeAdminBtn = document.getElementById('close-admin-drawer');
-
-  if (openAdminBtn && adminDrawer) {
-    openAdminBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      adminDrawer.classList.add('open');
-      refreshAdminOrdersList();
-    });
-  }
-
-  if (closeAdminBtn && adminDrawer) {
-    closeAdminBtn.addEventListener('click', () => adminDrawer.classList.remove('open'));
-  }
-
-  // Keyboard shortcut Alt + O
-  document.addEventListener('keydown', (e) => {
-    if (e.altKey && (e.key === 'o' || e.key === 'O')) {
-      if (adminDrawer) {
-        adminDrawer.classList.toggle('open');
-        refreshAdminOrdersList();
-      }
-    }
-  });
-
-  // Admin: Test Google Sheets Connection
-  const testSheetsBtn = document.getElementById('btn-test-sheets-connection');
-  if (testSheetsBtn) {
-    testSheetsBtn.addEventListener('click', async function() {
-      const statusText = document.getElementById('sheets-status-text');
-      const statusDot = document.getElementById('sheets-status-dot');
-      
-      const url = CONFIG.googleSheets.webhookUrl;
-      if (!url || url.trim() === '') {
-        statusText.innerHTML = '<span style="color:#D32F2F;">URL जोडलेली नाही! कृपया google-sheets/GOOGLE_SHEETS_SETUP.md पहा.</span>';
-        statusDot.className = 'status-dot disconnected';
-        return;
-      }
-
-      statusText.textContent = 'तपासणी सुरू आहे... (Testing connection...)';
-      try {
-        const resp = await fetch(url.trim(), { method: 'GET' });
-        const result = await resp.json();
-        if (result.status === 'connected') {
-          statusText.innerHTML = '<span style="color:#2E7D32;">✓ जोडणी यशस्वी! गुगल शीट तयार आहे.</span>';
-          statusDot.className = 'status-dot connected';
-          showToast('गुगल शीट यशस्वीरित्या जोडली गेली आहे!', 'success');
-        } else {
-          statusText.textContent = 'अनोळखी प्रतिसाद: ' + JSON.stringify(result);
-        }
-      } catch (err) {
-        statusText.innerHTML = '<span style="color:#D32F2F;">जोडणी अयशस्वी. वेब अॅप Access "Anyone" केले आहे का ते तपासा.</span>';
-        statusDot.className = 'status-dot disconnected';
-      }
-    });
-  }
-
-  // Admin: Export Orders to CSV
-  const exportCsvBtn = document.getElementById('btn-export-orders-csv');
-  if (exportCsvBtn) {
-    exportCsvBtn.addEventListener('click', function() {
-      const orders = JSON.parse(localStorage.getItem('mitra_orders') || '[]');
-      if (orders.length === 0) {
-        alert('सध्या कोणतीही ऑर्डर उपलब्ध नाही.');
-        return;
-      }
-
-      let csv = 'Order ID,Timestamp,Name,Phone,Address,City,District,State,Pincode,Shivsmaran,Shambhusmaran,Combo,Total Amount,Payment,UTR\n';
-      orders.forEach(o => {
-        csv += `"${o.orderId}","${o.timestamp}","${o.name}","${o.phone}","${o.address}","${o.city}","${o.district || ''}","${o.state}","${o.pincode}",${o.shivsmaranQty},${o.shambhusmaranQty},${o.comboQty},${o.totalAmount},"${o.paymentStatus}","${o.utrNumber}"\n`;
-      });
-
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Mitra_Creations_Orders_${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-    });
-  }
-
-  function refreshAdminOrdersList() {
-    const listContainer = document.getElementById('admin-recent-orders');
-    if (!listContainer) return;
-    const orders = JSON.parse(localStorage.getItem('mitra_orders') || '[]');
-
-    if (orders.length === 0) {
-      listContainer.innerHTML = '<p style="color:#888; font-size:0.85rem;">अजून एकही ऑर्डर नोंदवलेली नाही. वेबसाईटवरून चाचणी ऑर्डर करून पहा!</p>';
-      return;
-    }
-
-    let html = '';
-    orders.slice(0, 10).forEach(o => {
-      html += `
-        <div style="background:#FFF; border:1px solid #E0D7C6; border-radius:6px; padding:10px; margin-bottom:8px; font-size:0.82rem;">
-          <div style="display:flex; justify-content:space-between; font-weight:700; color:#580808;">
-            <span>${o.orderId}</span>
-            <span>₹${o.totalAmount}</span>
-          </div>
-          <div style="color:#333; margin:4px 0;"><strong>${o.name}</strong> (${o.phone})</div>
-          <div style="color:#666;">${o.city} • ${o.shivsmaranQty ? 'शिव: ' + o.shivsmaranQty : ''} ${o.shambhusmaranQty ? 'शंभू: ' + o.shambhusmaranQty : ''} ${o.comboQty ? 'कॉम्बो: ' + o.comboQty : ''}</div>
-        </div>
-      `;
-    });
-    listContainer.innerHTML = html;
-  }
 });

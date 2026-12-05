@@ -507,23 +507,25 @@ const OrderManager = {
 
     this.saveOrderLocally(orderData);
 
+    this.state.lastSubmittedOrder = orderData;
+    this.showSuccessModal(orderData);
+
     if (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && CONFIG.googleSheets.webhookUrl.trim() !== '') {
       try {
         const sheetsPayload = this.buildGoogleSheetsPayload(orderData);
-        await fetch(CONFIG.googleSheets.webhookUrl.trim(), {
+        fetch(CONFIG.googleSheets.webhookUrl.trim(), {
           method: 'POST',
           mode: 'no-cors',
           keepalive: true,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(sheetsPayload)
+        }).catch(netErr => {
+          console.warn('Google Sheets submission note:', netErr);
         });
       } catch (netErr) {
         console.warn('Google Sheets submission note:', netErr);
       }
     }
-
-    this.state.lastSubmittedOrder = orderData;
-    this.showSuccessModal(orderData);
 
     form.reset();
     this.setSelection(0, 0, 0);
@@ -877,7 +879,7 @@ const OrderManager = {
     if (invoiceBtn) {
       invoiceBtn.onclick = () => {
         if (typeof InvoiceManager !== 'undefined' && InvoiceManager.downloadPdfInvoice) {
-          InvoiceManager.downloadPdfInvoice(order);
+          InvoiceManager.downloadPdfInvoice(order, invoiceBtn);
         }
       };
     }

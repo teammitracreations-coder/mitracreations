@@ -74,18 +74,46 @@ const InvoiceManager = {
   loadLogoImage: function() {
     return new Promise(resolve => {
       try {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const timer = setTimeout(() => resolve(null), 1500);
-        img.onload = () => {
-          clearTimeout(timer);
-          resolve(img);
+        const logoUrl = new URL('assets/images/logo.png', window.location.href).href;
+        let settled = false;
+        const finish = (val) => {
+          if (!settled) {
+            settled = true;
+            resolve(val);
+          }
         };
-        img.onerror = () => {
-          clearTimeout(timer);
-          resolve(null);
-        };
-        img.src = new URL('assets/images/logo.png', window.location.href).href;
+        const timer = setTimeout(() => finish(null), 1000);
+
+        if (typeof fetch === 'function' && /^https?:/i.test(window.location.protocol)) {
+          fetch(logoUrl, { credentials: 'same-origin' })
+            .then(resp => {
+              if (!resp.ok) throw new Error('Logo fetch failed');
+              return resp.blob();
+            })
+            .then(blob => {
+              const objectUrl = URL.createObjectURL(blob);
+              const img = new Image();
+              img.onload = () => {
+                clearTimeout(timer);
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+                finish(img);
+              };
+              img.onerror = () => {
+                clearTimeout(timer);
+                URL.revokeObjectURL(objectUrl);
+                finish(null);
+              };
+              img.src = objectUrl;
+            })
+            .catch(() => {
+              clearTimeout(timer);
+              finish(null);
+            });
+          return;
+        }
+
+        clearTimeout(timer);
+        finish(null);
       } catch {
         resolve(null);
       }
@@ -190,7 +218,8 @@ const InvoiceManager = {
     return new Blob(parts, { type: 'application/pdf' });
   },
 
-  renderInvoiceCanvas: async function(order) {
+  renderInvoiceCanvas: async function(order, options) {
+    const opts = options || {};
     const W = 1240;
     const H = 1754;
     const canvas = document.createElement('canvas');
@@ -200,9 +229,12 @@ const InvoiceManager = {
     if (!ctx) throw new Error('Canvas 2D context unavailable');
 
     if (document.fonts && document.fonts.ready) {
-      await document.fonts.ready.catch(() => {});
+      await Promise.race([
+        document.fonts.ready.catch(() => {}),
+        new Promise(resolve => setTimeout(resolve, 400))
+      ]);
     }
-    const logoImg = await this.loadLogoImage();
+    const logoImg = opts.skipLogo ? null : await this.loadLogoImage();
     const invoice = this.buildInvoiceData(order);
     const fontFamily = '"Mukta", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
@@ -419,12 +451,23 @@ const InvoiceManager = {
     }
 
     const filename = `Mitra-Creations-Invoice-${order.orderId}.pdf`;
-    const promise = this.renderInvoiceCanvas(order).then(canvas => {
+    const exportCanvasToResult = (canvas) => {
       const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
       const blob = this.buildPdfFromJpegDataUrl(dataUrl, canvas.width, canvas.height);
-      const result = { orderId: order.orderId, blob, filename };
+      const result = { orderId: order.orderId, blob, imageDataUrl: dataUrl, filename };
       this._preparedPdf = result;
       return result;
+    };
+
+    const promise = this.renderInvoiceCanvas(order).then(canvas => {
+      try {
+        return exportCanvasToResult(canvas);
+      } catch (exportErr) {
+        // Retry without external logo if canvas was tainted by browser/CORS policy
+        return this.renderInvoiceCanvas(order, { skipLogo: true }).then(cleanCanvas => {
+          return exportCanvasToResult(cleanCanvas);
+        });
+      }
     }).catch(err => {
       delete this._pdfCache[order.orderId];
       throw err;
@@ -450,57 +493,125 @@ const InvoiceManager = {
     return url;
   },
 
-  downloadPdfInvoice: async function(order) {
-    if (!order || !order.orderId) return;
-
+  getPlatformInfo: function() {
+    const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
     const isIOS = typeof navigator !== 'undefined' && (
-      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      /iPad|iPhone|iPod/.test(ua) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
     );
+    const isInAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line|Snapchat|Twitter|MicroMessenger|; wv\)/i.test(ua);
+    const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(ua);
+    return { isIOS, isInAppBrowser, isSafari };
+  },
 
-    let prepared = this._preparedPdf && this._preparedPdf.orderId === order.orderId
+  deliverPreparedPdf: function(order, prepared, fromAsyncWait) {
+    const { blob, filename } = prepared;
+    const { isIOS, isInAppBrowser, isSafari } = this.getPlatformInfo();
+
+    // Try native file share synchronously on iOS or mobile in-app browsers when supported
+    if ((isIOS || isInAppBrowser) && !fromAsyncWait && typeof File !== 'undefined' && navigator.canShare && navigator.share) {
+      try {
+        const pdfFile = new File([blob], filename, { type: 'application/pdf' });
+        if (navigator.canShare({ files: [pdfFile] })) {
+          navigator.share({
+            files: [pdfFile],
+            title: filename
+          }).catch(shareErr => {
+            if (shareErr && shareErr.name === 'AbortError') return;
+            this.openInlineReceiptPreview(order);
+          });
+          return 'shared';
+        }
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === 'AbortError') return 'aborted';
+      }
+    }
+
+    // Android/mobile in-app WebViews cannot download blob: URLs via <a download>;
+    // show the inline receipt viewer where users can save the image, print, or share.
+    if (isInAppBrowser) {
+      this.openInlineReceiptPreview(order);
+      return 'preview';
+    }
+
+    // On iOS without Web Share file support (or after async wait), open PDF in a viewer tab
+    // synchronously if possible, otherwise show inline preview with a ready download button.
+    if (isIOS) {
+      if (!fromAsyncWait) {
+        const blobUrl = URL.createObjectURL(blob);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        const opened = window.open(blobUrl, '_blank');
+        if (opened) return 'opened';
+      }
+      this.openInlineReceiptPreview(order);
+      return 'preview';
+    }
+
+    // Desktop Safari may block <a download> after an async wait; give inline preview too
+    if (isSafari && fromAsyncWait) {
+      this.openInlineReceiptPreview(order);
+      return 'preview';
+    }
+
+    this.triggerBlobDownload(blob, filename);
+    return 'downloaded';
+  },
+
+  downloadPdfInvoice: function(order, triggerBtn) {
+    if (!order || !order.orderId) return;
+
+    const btn = triggerBtn || document.getElementById('btn-modal-invoice');
+    const originalText = btn && btn.dataset.originalLabel ? btn.dataset.originalLabel : (btn ? btn.innerHTML : '');
+    if (btn && !btn.dataset.originalLabel) {
+      btn.dataset.originalLabel = originalText;
+    }
+
+    const showSuccessFeedback = (outcome) => {
+      if (!btn || outcome === 'aborted') return;
+      if (outcome === 'downloaded' || outcome === 'opened' || outcome === 'shared') {
+        btn.innerHTML = '✓ पावती डाउनलोड झाली!';
+        setTimeout(() => {
+          btn.innerHTML = btn.dataset.originalLabel || originalText;
+        }, 2500);
+      }
+    };
+
+    const prepared = this._preparedPdf && this._preparedPdf.orderId === order.orderId
       ? this._preparedPdf
       : null;
 
-    try {
-      if (!prepared) {
-        prepared = await this.prepareInvoicePdf(order);
-      }
-
-      const { blob, filename } = prepared;
-
-      // On iOS Safari / WebViews, Web Share Sheet lets users tap "Save to Files" directly;
-      // otherwise open the PDF blob in a viewer tab as fallback.
-      if (isIOS && typeof File !== 'undefined' && navigator.canShare && navigator.share) {
-        try {
-          const pdfFile = new File([blob], filename, { type: 'application/pdf' });
-          if (navigator.canShare({ files: [pdfFile] })) {
-            await navigator.share({
-              files: [pdfFile],
-              title: filename
-            });
-            return;
-          }
-        } catch (shareErr) {
-          if (shareErr && shareErr.name === 'AbortError') return;
-        }
-      }
-
-      const blobUrl = this.triggerBlobDownload(blob, filename);
-
-      if (isIOS) {
-        const opened = window.open(blobUrl, '_blank');
-        if (!opened) {
-          this.openInlineReceiptPreview(order);
-        }
-      }
-    } catch (err) {
-      console.warn('PDF generation fallback:', err);
-      this.openInlineReceiptPreview(order);
+    if (prepared) {
+      const outcome = this.deliverPreparedPdf(order, prepared, false);
+      showSuccessFeedback(outcome);
+      return;
     }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '⏳ पावती तयार होत आहे...';
+    }
+
+    this.prepareInvoicePdf(order)
+      .then(result => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = btn.dataset.originalLabel || originalText;
+        }
+        const outcome = this.deliverPreparedPdf(order, result, true);
+        showSuccessFeedback(outcome);
+      })
+      .catch(err => {
+        console.warn('PDF generation fallback:', err);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = btn.dataset.originalLabel || originalText;
+        }
+        this.openInlineReceiptPreview(order);
+      });
   },
 
-  buildPrintableHtml: function(order) {
+  buildPrintableHtml: function(order, options) {
+    const opts = options || {};
     const esc = this.escapeHtml;
     const invoice = this.buildInvoiceData(order);
     const logoUrl = new URL('assets/images/logo.png', window.location.href).href;
@@ -562,10 +673,10 @@ const InvoiceManager = {
   </style>
 </head>
 <body>
-  <div class="toolbar">
+  ${opts.embedded ? '' : `<div class="toolbar">
     <button class="btn btn-secondary" onclick="window.close()">बंद करा (Close)</button>
     <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save as PDF</button>
-  </div>
+  </div>`}
   <div class="invoice-card">
     <div class="header">
       <div class="brand">
@@ -642,18 +753,21 @@ const InvoiceManager = {
   },
 
   openInlineReceiptPreview: function(order) {
-    const html = this.buildPrintableHtml(order);
+    const html = this.buildPrintableHtml(order, { embedded: true });
     let overlay = document.getElementById('inline-receipt-modal');
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'inline-receipt-modal';
       overlay.className = 'modal-overlay';
+      overlay.style.zIndex = '1100';
       overlay.innerHTML =
         '<div class="modal-card" style="max-width:820px; width:100%; height:88vh; display:flex; flex-direction:column; overflow:hidden; padding:0;">' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#580808; color:#fff;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 16px; background:#580808; color:#fff;">' +
             '<strong style="font-size:0.95rem;">पावती (Order Receipt)</strong>' +
-            '<div style="display:flex; gap:8px; align-items:center;">' +
-              '<button type="button" id="inline-receipt-download-html" style="border:1px solid #c59b27; background:#fff; color:#580808; border-radius:6px; padding:6px 12px; font-weight:700; cursor:pointer; font-size:0.8rem;">HTML सेव्ह करा</button>' +
+            '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+              '<button type="button" id="inline-receipt-download-pdf" style="border:1px solid #c59b27; background:#fff5de; color:#580808; border-radius:6px; padding:6px 12px; font-weight:700; cursor:pointer; font-size:0.8rem;">📥 PDF डाउनलोड</button>' +
+              '<button type="button" id="inline-receipt-print" style="border:1px solid #c59b27; background:#fff; color:#580808; border-radius:6px; padding:6px 12px; font-weight:700; cursor:pointer; font-size:0.8rem;">🖨️ प्रिंट / सेव्ह</button>' +
+              '<button type="button" id="inline-receipt-download-html" style="border:1px solid #c59b27; background:#fff; color:#580808; border-radius:6px; padding:6px 12px; font-weight:700; cursor:pointer; font-size:0.8rem;">HTML सेव्ह</button>' +
               '<button type="button" id="inline-receipt-close" style="border:none; background:rgba(255,255,255,0.2); color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1rem;">✕</button>' +
             '</div>' +
           '</div>' +
@@ -668,15 +782,48 @@ const InvoiceManager = {
       });
     }
 
+    this.prepareInvoicePdf(order).catch(() => {});
+
     const frame = document.getElementById('inline-receipt-frame');
     if (frame) {
       frame.srcdoc = html;
     }
 
+    const pdfBtn = document.getElementById('inline-receipt-download-pdf');
+    if (pdfBtn) {
+      pdfBtn.onclick = () => {
+        this.downloadPdfInvoice(order, pdfBtn);
+      };
+    }
+
+    const printBtn = document.getElementById('inline-receipt-print');
+    if (printBtn) {
+      printBtn.onclick = () => {
+        try {
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            return;
+          }
+        } catch (printErr) {
+          console.warn('Iframe print note:', printErr);
+        }
+        const win = window.open('', '_blank');
+        if (win) {
+          win.document.open();
+          win.document.write(this.buildPrintableHtml(order));
+          win.document.close();
+          win.focus();
+          win.print();
+        }
+      };
+    }
+
     const htmlBtn = document.getElementById('inline-receipt-download-html');
     if (htmlBtn) {
       htmlBtn.onclick = () => {
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const printable = this.buildPrintableHtml(order);
+        const blob = new Blob([printable], { type: 'text/html;charset=utf-8' });
         this.triggerBlobDownload(blob, `Invoice-${order.orderId}.html`);
       };
     }
