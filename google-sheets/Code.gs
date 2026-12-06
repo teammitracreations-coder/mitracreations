@@ -30,6 +30,9 @@
 
 // Target sheet name inside your workbook (will be created automatically if not present)
 var SHEET_NAME = "Orders";
+var INVOICE_FOLDER_NAME = "Mitra Creations Invoices";
+var INVOICE_PDF_COL = 25;
+var INVOICE_PDF_HEADER = "इन्व्हॉइस PDF (Invoice PDF)";
 var OWNER_EMAIL = "team.mitra.creations@gmail.com";
 var BRAND_NAME = "Mitra Creations";
 var BRAND_PHONE = "+91 78230 88724";
@@ -195,6 +198,8 @@ function doPost(e) {
       setupHeaders(sheet);
     } else if (sheet.getLastRow() === 0) {
       setupHeaders(sheet);
+    } else {
+      ensureInvoiceColumn_(sheet);
     }
 
     // Format Indian Standard Time (IST)
@@ -269,7 +274,8 @@ function doPost(e) {
       paymentStatus,
       utrNumber,
       notes,
-      orderStatus
+      orderStatus,
+      ""
     ];
 
     sheet.appendRow(newRow);
@@ -284,10 +290,11 @@ function doPost(e) {
     sheet.getRange(lastRowIndex, 18).setNumberFormat("₹#,##0.00");
     sheet.getRange(lastRowIndex, 20).setNumberFormat("₹#,##0.00");
 
-    // Send PDF Invoice emails to owner and customer (non-blocking)
+    // Generate PDF once, save downloadable link in Google Sheet + Drive, and email copies
     var emailResult = { sentToOwner: false, sentToCustomer: false };
+    var invoicePdfResult = { saved: false, fileId: null, downloadUrl: null, viewUrl: null };
     if (totalItems > 0) {
-      emailResult = sendInvoiceEmails_({
+      var invoiceData = {
         orderId: orderId,
         istTimestamp: istTimestamp,
         name: customerName,
@@ -309,8 +316,16 @@ function doPost(e) {
         totalAmount: totalAmount,
         paymentStatus: paymentStatus,
         utrNumber: utrNumber,
-        notes: notes
-      });
+        notes: stripInternalMetaNotes_(notes)
+      };
+
+      var invoiceArtifact = createInvoicePdfArtifact_(invoiceData);
+      invoicePdfResult = saveInvoicePdfToDrive_(orderId, invoiceArtifact.pdfBlob);
+      if (invoicePdfResult.saved && invoicePdfResult.downloadUrl) {
+        setSheetInvoiceHyperlink_(sheet, lastRowIndex, invoicePdfResult.downloadUrl);
+      }
+
+      emailResult = sendInvoiceEmails_(invoiceData, invoiceArtifact);
     }
 
     // Return JSON response to the website
@@ -320,6 +335,7 @@ function doPost(e) {
         message: "Order placed and recorded successfully in Google Sheets!",
         orderId: orderId,
         timestamp: istTimestamp,
+        invoicePdf: invoicePdfResult,
         emailResult: emailResult
       }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -344,22 +360,31 @@ function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var mailAuthorized = false;
   var mailQuotaRemaining = null;
+  var driveAuthorized = false;
   try {
     mailQuotaRemaining = MailApp.getRemainingDailyQuota();
     mailAuthorized = true;
   } catch (err) {
     mailAuthorized = false;
   }
+  try {
+    DriveApp.getRootFolder().getName();
+    driveAuthorized = true;
+  } catch (driveErr) {
+    driveAuthorized = false;
+  }
 
   return ContentService
     .createTextOutput(JSON.stringify({
       status: "connected",
-      version: "2026-12-04-pdf-email",
+      version: "2026-12-06-drive-invoice-pdf",
       message: "Mitra Creations Google Sheets Order Webhook is LIVE and ready!",
       spreadsheetName: ss.getName(),
       sheetName: SHEET_NAME,
       mailAuthorized: mailAuthorized,
       mailQuotaRemaining: mailQuotaRemaining,
+      driveAuthorized: driveAuthorized,
+      invoiceFolder: INVOICE_FOLDER_NAME,
       timestamp: Utilities.formatDate(new Date(), "Asia/Kolkata", "dd-MMM-yyyy hh:mm:ss a")
     }))
     .setMimeType(ContentService.MimeType.JSON);
@@ -393,7 +418,8 @@ function setupHeaders(sheet) {
     "पेमेंट स्थिती (Payment Status)",
     "UTR / व्यवहार क्रमांक (Transaction ID)",
     "विशेष सूचना (Customer Notes)",
-    "ऑर्डर स्थिती (Status)"
+    "ऑर्डर स्थिती (Status)",
+    INVOICE_PDF_HEADER
   ];
 
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
@@ -553,9 +579,194 @@ function buildInvoiceHtml_(inv) {
 
 function authorizeEmail() {
   Logger.log("Remaining email quota: " + MailApp.getRemainingDailyQuota());
+  Logger.log("Invoice folder ready: " + getOrCreateInvoiceFolder_().getName());
 }
 
-function sendInvoiceEmails_(inv) {
+function stripInternalMetaNotes_(notes) {
+  return String(notes || "")
+    .replace(/\s*\[(?:Combo x\d+|District:|Delivery:)[^\]]*\]\s*$/i, "")
+    .trim();
+}
+
+function ensureInvoiceColumn_(sheet) {
+  var headerCell = sheet.getRange(1, INVOICE_PDF_COL);
+  if (String(headerCell.getValue() || "").trim() !== INVOICE_PDF_HEADER) {
+    headerCell.setValue(INVOICE_PDF_HEADER);
+    headerCell.setBackground("#4A0404");
+    headerCell.setFontColor("#FFFFFF");
+    headerCell.setFontWeight("bold");
+    headerCell.setFontFamily("Inter");
+    headerCell.setHorizontalAlignment("center");
+    headerCell.setVerticalAlignment("middle");
+  }
+}
+
+function getOrCreateInvoiceFolder_() {
+  var folders = DriveApp.getFoldersByName(INVOICE_FOLDER_NAME);
+  if (folders.hasNext()) {
+    return folders.next();
+  }
+  return DriveApp.createFolder(INVOICE_FOLDER_NAME);
+}
+
+function createInvoicePdfArtifact_(inv) {
+  var invoiceHtml = buildInvoiceHtml_(inv);
+  var fileName = "Mitra-Creations-Invoice-" + inv.orderId + ".pdf";
+  var pdfBlob = Utilities.newBlob(invoiceHtml, "text/html", "Invoice-" + inv.orderId + ".html")
+    .getAs("application/pdf")
+    .setName(fileName);
+  return {
+    html: invoiceHtml,
+    pdfBlob: pdfBlob,
+    fileName: fileName
+  };
+}
+
+function saveInvoicePdfToDrive_(orderId, pdfBlob) {
+  var out = { saved: false, fileId: null, downloadUrl: null, viewUrl: null };
+  try {
+    var folder = getOrCreateInvoiceFolder_();
+    var fileName = "Mitra-Creations-Invoice-" + orderId + ".pdf";
+    var existing = folder.getFilesByName(fileName);
+    while (existing.hasNext()) {
+      existing.next().setTrashed(true);
+    }
+
+    var file = folder.createFile(pdfBlob);
+    var fileId = file.getId();
+    out.saved = true;
+    out.fileId = fileId;
+    out.downloadUrl = "https://drive.google.com/uc?export=download&id=" + fileId;
+    out.viewUrl = file.getUrl();
+  } catch (driveErr) {
+    Logger.log("Invoice Drive save error: " + driveErr.toString());
+    out.error = driveErr.toString();
+  }
+  return out;
+}
+
+function setSheetInvoiceHyperlink_(sheet, rowIndex, downloadUrl) {
+  var cell = sheet.getRange(rowIndex, INVOICE_PDF_COL);
+  cell.setFormula('=HYPERLINK("' + downloadUrl + '", "📥 Download PDF")');
+  cell.setHorizontalAlignment("center");
+  cell.setVerticalAlignment("middle");
+}
+
+function buildInvoiceDataFromRow_(row) {
+  var orderId = String(row[0] || "").trim();
+  if (!orderId) return null;
+
+  var rawPhone = String(row[3] || "").replace(/^'/, "").trim();
+  var rawPin = String(row[10] || "").replace(/^'/, "").trim();
+  var state = String(row[9] || "Maharashtra").trim() || "Maharashtra";
+  var effectiveShiv = Math.max(0, Number(row[12]) || 0);
+  var effectiveShambhu = Math.max(0, Number(row[13]) || 0);
+  var rawNotes = String(row[22] || "");
+
+  var comboMatch = rawNotes.match(/Combo\s*x(\d+)/i);
+  var comboQty = comboMatch ? Math.max(0, parseInt(comboMatch[1], 10) || 0) : 0;
+  var shivQty = Math.max(0, effectiveShiv - comboQty);
+  var shambhuQty = Math.max(0, effectiveShambhu - comboQty);
+
+  var shippingStatus = String(row[18] || "").trim();
+  var feeMatch = shippingStatus.match(/(\d+)/);
+  var shippingFee = feeMatch
+    ? Number(feeMatch[1])
+    : (state.toLowerCase() === "maharashtra" ? 30 : 50);
+
+  return {
+    orderId: orderId,
+    istTimestamp: String(row[1] || "").trim(),
+    name: String(row[2] || "").trim(),
+    phone: rawPhone,
+    email: String(row[6] || "").trim(),
+    address: String(row[7] || "").trim(),
+    city: String(row[8] || "").trim(),
+    state: state,
+    pincode: rawPin,
+    deliveryPreference: String(row[11] || "Courier").trim() || "Courier",
+    shivsmaranQty: shivQty,
+    shambhusmaranQty: shambhuQty,
+    comboQty: comboQty,
+    subtotal: Number(row[15]) || 0,
+    appliedCoupon: String(row[16] || "None").trim() || "None",
+    discountAmount: Number(row[17]) || 0,
+    shippingFee: shippingFee,
+    shippingStatus: shippingStatus || ("₹" + shippingFee),
+    totalAmount: Number(row[19]) || 0,
+    paymentStatus: String(row[20] || "Paid — Razorpay Verified").trim(),
+    utrNumber: String(row[21] || "N/A").trim(),
+    notes: stripInternalMetaNotes_(rawNotes)
+  };
+}
+
+function generateRowInvoicePdf_(sheet, rowIndex) {
+  var rowValues = sheet.getRange(rowIndex, 1, 1, INVOICE_PDF_COL).getValues()[0];
+  var inv = buildInvoiceDataFromRow_(rowValues);
+  if (!inv) return null;
+  if (inv.shivsmaranQty + inv.shambhusmaranQty + inv.comboQty <= 0) return null;
+
+  var artifact = createInvoicePdfArtifact_(inv);
+  var saved = saveInvoicePdfToDrive_(inv.orderId, artifact.pdfBlob);
+  if (saved.saved && saved.downloadUrl) {
+    setSheetInvoiceHyperlink_(sheet, rowIndex, saved.downloadUrl);
+  }
+  return saved;
+}
+
+/**
+ * Adds a custom "Mitra Creations" menu inside Google Sheets to generate/refresh PDF links.
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("Mitra Creations")
+    .addItem("Generate Invoice PDF (Selected Row)", "generateSelectedRowInvoicePdf")
+    .addItem("Generate Missing Invoice PDFs (All Rows)", "generateMissingInvoicePdfs")
+    .addToUi();
+}
+
+function generateSelectedRowInvoicePdf() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME) || ss.getActiveSheet();
+  ensureInvoiceColumn_(sheet);
+  var rowIndex = sheet.getActiveRange().getRow();
+  if (rowIndex <= 1) {
+    SpreadsheetApp.getUi().alert("Please select an order row (row 2 or below).");
+    return;
+  }
+  var res = generateRowInvoicePdf_(sheet, rowIndex);
+  if (res && res.saved) {
+    SpreadsheetApp.getUi().alert("Invoice PDF generated and linked in column Y!");
+  } else {
+    SpreadsheetApp.getUi().alert("Could not generate invoice PDF for row " + rowIndex + ".");
+  }
+}
+
+function generateMissingInvoicePdfs() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet || sheet.getLastRow() < 2) return 0;
+
+  ensureInvoiceColumn_(sheet);
+  var lastRow = sheet.getLastRow();
+  var pdfCells = sheet.getRange(2, INVOICE_PDF_COL, lastRow - 1, 1);
+  var formulas = pdfCells.getFormulas();
+  var values = pdfCells.getValues();
+  var generated = 0;
+
+  for (var i = 0; i < lastRow - 1; i++) {
+    var hasLink = Boolean(formulas[i][0] || values[i][0]);
+    if (!hasLink) {
+      var res = generateRowInvoicePdf_(sheet, i + 2);
+      if (res && res.saved) {
+        generated += 1;
+      }
+    }
+  }
+  return generated;
+}
+
+function sendInvoiceEmails_(inv, existingArtifact) {
   var result = { sentToOwner: false, sentToCustomer: false };
 
   try {
@@ -565,10 +776,9 @@ function sendInvoiceEmails_(inv) {
       return result;
     }
 
-    var invoiceHtml = buildInvoiceHtml_(inv);
-    var pdfBlob = Utilities.newBlob(invoiceHtml, "text/html", "Invoice-" + inv.orderId + ".html")
-      .getAs("application/pdf")
-      .setName("Mitra-Creations-Invoice-" + inv.orderId + ".pdf");
+    var artifact = existingArtifact || createInvoicePdfArtifact_(inv);
+    var invoiceHtml = artifact.html;
+    var pdfBlob = artifact.pdfBlob;
 
     var plainSummary =
       "Mitra Creations — Order Invoice (" + inv.orderId + ")\n" +
