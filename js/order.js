@@ -510,17 +510,15 @@ const OrderManager = {
     this.state.lastSubmittedOrder = orderData;
     this.showSuccessModal(orderData);
 
-    if (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && CONFIG.googleSheets.webhookUrl.trim() !== '') {
+    if (!orderData.sheetsRecorded && CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && CONFIG.googleSheets.webhookUrl.trim() !== '') {
       try {
         const sheetsPayload = this.buildGoogleSheetsPayload(orderData);
-        fetch(CONFIG.googleSheets.webhookUrl.trim(), {
+        await fetch(CONFIG.googleSheets.webhookUrl.trim(), {
           method: 'POST',
           mode: 'no-cors',
           keepalive: true,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(sheetsPayload)
-        }).catch(netErr => {
-          console.warn('Google Sheets submission note:', netErr);
         });
       } catch (netErr) {
         console.warn('Google Sheets submission note:', netErr);
@@ -553,7 +551,8 @@ const OrderManager = {
           shambhusmaranQty: orderData.shambhusmaranQty,
           comboQty: orderData.comboQty,
           couponCode: orderData.appliedCoupon !== 'None' ? orderData.appliedCoupon : '',
-          state: orderData.state
+          state: orderData.state,
+          order: this.buildGoogleSheetsPayload(orderData)
         })
       });
 
@@ -680,7 +679,8 @@ const OrderManager = {
                 shambhusmaranQty: orderData.shambhusmaranQty,
                 comboQty: orderData.comboQty,
                 couponCode: orderData.appliedCoupon !== 'None' ? orderData.appliedCoupon : '',
-                state: orderData.state
+                state: orderData.state,
+                order: self.buildGoogleSheetsPayload(orderData)
               })
             });
             const verifyData = await verifyResp.json();
@@ -697,6 +697,7 @@ const OrderManager = {
             orderData.razorpayPaymentId = response.razorpay_payment_id;
             orderData.razorpaySignature = response.razorpay_signature;
             orderData.paymentVerified = true;
+            orderData.sheetsRecorded = Boolean(verifyData.sheetsRecorded);
             if (verifyData.totals) {
               orderData.subtotal = verifyData.totals.subtotal;
               orderData.discountAmount = verifyData.totals.discountAmount;

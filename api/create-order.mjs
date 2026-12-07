@@ -4,26 +4,33 @@
  */
 
 import { computeOrderTotals } from "./_pricing.mjs";
+import { buildRazorpayOrderNotes } from "./_sheets.mjs";
 import { handleOptions, jsonResponse, parseJsonBody } from "./_utils.mjs";
 
-function computeAmountInPaise(body) {
+function computeOrderDetails(body) {
   const hasQuantities =
     body.shivsmaranQty !== undefined ||
     body.shambhusmaranQty !== undefined ||
     body.comboQty !== undefined;
 
   if (hasQuantities) {
-    const { totalAmount } = computeOrderTotals({
+    const totals = computeOrderTotals({
       shivsmaranQty: body.shivsmaranQty,
       shambhusmaranQty: body.shambhusmaranQty,
       comboQty: body.comboQty,
       couponCode: body.couponCode,
       state: body.state
     });
-    return totalAmount > 0 ? totalAmount * 100 : 0;
+    return {
+      totals,
+      amountInPaise: totals.totalAmount > 0 ? totals.totalAmount * 100 : 0
+    };
   }
 
-  return parseInt(body.amount, 10) || 0;
+  return {
+    totals: null,
+    amountInPaise: parseInt(body.amount, 10) || 0
+  };
 }
 
 export function OPTIONS() {
@@ -46,13 +53,14 @@ export async function POST(request) {
     return jsonResponse({ error: "Invalid JSON body" }, 400);
   }
 
-  const amountInPaise = computeAmountInPaise(body);
+  const { totals, amountInPaise } = computeOrderDetails(body);
   if (amountInPaise < 100) {
     return jsonResponse({ error: "Amount must be at least 100 paise (₹1)" }, 400);
   }
 
   const currency = String(body.currency || "INR").toUpperCase();
   const receipt = String(body.receipt || "MC-" + Date.now()).slice(0, 40);
+  const notes = buildRazorpayOrderNotes({ ...body, receipt }, totals);
   const authHeader =
     "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
 
@@ -67,11 +75,7 @@ export async function POST(request) {
         amount: amountInPaise,
         currency,
         receipt,
-        notes: {
-          receipt,
-          source: "mitracreations",
-          delivery_state: String(body.state || "Maharashtra").slice(0, 50)
-        }
+        notes
       })
     });
 

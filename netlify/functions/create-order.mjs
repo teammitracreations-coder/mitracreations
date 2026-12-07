@@ -5,22 +5,8 @@
  * Minimum amount: 100 paise (₹1)
  */
 
-const PRODUCTS = {
-  shivsmaran: { price: 249 },
-  shambhusmaran: { price: 249 },
-  combo: { price: 479 }
-};
-
-const COUPONS = {
-  SWARAJYA10: { type: "percentage", value: 10 },
-  MITRA50: { type: "flat", value: 50, minSubtotal: 249 },
-  SHAMBHU15: { type: "percentage", value: 15 }
-};
-
-const SHIPPING = {
-  maharashtra: 30,
-  otherState: 50
-};
+import { computeOrderTotals } from "../../api/_pricing.mjs";
+import { buildRazorpayOrderNotes } from "../../api/_sheets.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -68,35 +54,23 @@ export default async (req) => {
     body.shambhusmaranQty !== undefined ||
     body.comboQty !== undefined;
 
+  let totals = null;
   let amountInPaise = 0;
 
   if (hasQuantities) {
-    const shivQty = Math.max(0, parseInt(body.shivsmaranQty, 10) || 0);
-    const shambhuQty = Math.max(0, parseInt(body.shambhusmaranQty, 10) || 0);
-    const comboQty = Math.max(0, parseInt(body.comboQty, 10) || 0);
-    const subtotal =
-      (shivQty * PRODUCTS.shivsmaran.price) +
-      (shambhuQty * PRODUCTS.shambhusmaran.price) +
-      (comboQty * PRODUCTS.combo.price);
+    totals = computeOrderTotals({
+      shivsmaranQty: body.shivsmaranQty,
+      shambhusmaranQty: body.shambhusmaranQty,
+      comboQty: body.comboQty,
+      couponCode: body.couponCode,
+      state: body.state
+    });
 
-    if (subtotal <= 0) {
+    if (totals.subtotal <= 0) {
       return Response.json({ error: "At least one item is required" }, { status: 400, headers: corsHeaders });
     }
 
-    const couponCode = (body.couponCode || "").trim().toUpperCase();
-    let discount = 0;
-    const coupon = couponCode ? COUPONS[couponCode] : null;
-    if (coupon && (!coupon.minSubtotal || subtotal >= coupon.minSubtotal)) {
-      discount = coupon.type === "percentage"
-        ? Math.round((subtotal * coupon.value) / 100)
-        : Math.min(subtotal, coupon.value);
-    }
-
-    const shippingFee = String(body.state || "Maharashtra").trim().toLowerCase() === "maharashtra"
-      ? SHIPPING.maharashtra
-      : SHIPPING.otherState;
-    const totalAmountInr = Math.max(1, subtotal - discount + shippingFee);
-    amountInPaise = totalAmountInr * 100;
+    amountInPaise = totals.totalAmount * 100;
   } else {
     amountInPaise = parseInt(body.amount, 10) || 0;
   }
@@ -111,6 +85,7 @@ export default async (req) => {
 
   const currency = (body.currency || "INR").toUpperCase();
   const receipt = String(body.receipt || ("MC-" + Date.now())).slice(0, 40);
+  const notes = buildRazorpayOrderNotes({ ...body, receipt }, totals);
 
   const authHeader = "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
 
@@ -125,11 +100,7 @@ export default async (req) => {
         amount: amountInPaise,
         currency,
         receipt,
-        notes: {
-          receipt,
-          source: "mitracreations",
-          delivery_state: String(body.state || "Maharashtra").slice(0, 50)
-        }
+        notes
       })
     });
 

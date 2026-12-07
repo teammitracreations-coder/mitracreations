@@ -62,8 +62,8 @@ function jsonResponse(payload) {
  */
 function handleCreateRazorpayOrder(data) {
   var props = PropertiesService.getScriptProperties();
-  var keyId = props.getProperty("rzp_test_U4X7rOztCyKwmt");
-  var keySecret = props.getProperty("NN4qux0LpkhG5lkD9aMY9TsK");
+  var keyId = props.getProperty("RAZORPAY_KEY_ID");
+  var keySecret = props.getProperty("RAZORPAY_KEY_SECRET");
 
   if (!keyId || !keySecret) {
     return jsonResponse({
@@ -248,6 +248,79 @@ function doPost(e) {
     var utrNumber = data.utrNumber || "N/A";
     var notes = data.notes || "";
     var orderStatus = data.orderStatus || "नवीन ऑर्डर (New)";
+
+    // Check if an order with the same Order ID or Razorpay Payment/UTR ID already exists
+    var existingRowIndex = findExistingOrderRow_(sheet, orderId, utrNumber);
+    if (existingRowIndex !== -1) {
+      var existingValues = sheet.getRange(existingRowIndex, 1, 1, INVOICE_PDF_COL).getValues()[0];
+      var existingOrderId = String(existingValues[0] || orderId).trim();
+      var existingPaymentStatus = String(existingValues[20] || "").trim();
+      var existingUtr = String(existingValues[21] || "").trim();
+      var pdfCell = sheet.getRange(existingRowIndex, INVOICE_PDF_COL);
+      var hasPdfLink = Boolean(pdfCell.getFormula() || pdfCell.getValue());
+      var alreadyPaid = isPaidStatus_(existingPaymentStatus) && existingUtr && existingUtr !== "N/A";
+      var incomingPaid = isPaidStatus_(paymentStatus);
+
+      if (!alreadyPaid && (incomingPaid || (utrNumber && utrNumber !== "N/A"))) {
+        if (subtotal > 0) {
+          sheet.getRange(existingRowIndex, 16).setValue(subtotal).setNumberFormat("₹#,##0.00");
+        }
+        if (appliedCoupon && appliedCoupon !== "None") {
+          sheet.getRange(existingRowIndex, 17).setValue(appliedCoupon);
+        }
+        if (discountAmount >= 0 && subtotal > 0) {
+          sheet.getRange(existingRowIndex, 18).setValue(discountAmount).setNumberFormat("₹#,##0.00");
+        }
+        if (shippingStatus) {
+          sheet.getRange(existingRowIndex, 19).setValue(shippingStatus);
+        }
+        if (totalAmount > 0) {
+          sheet.getRange(existingRowIndex, 20).setValue(totalAmount).setNumberFormat("₹#,##0.00");
+        }
+        sheet.getRange(existingRowIndex, 21).setValue(paymentStatus);
+        sheet.getRange(existingRowIndex, 22).setValue(utrNumber);
+        if (notes && !String(existingValues[22] || "").trim()) {
+          sheet.getRange(existingRowIndex, 23).setValue(notes);
+        }
+        sheet.getRange(existingRowIndex, 24).setValue(orderStatus);
+
+        var updatedPdfResult = { saved: hasPdfLink };
+        var updatedEmailResult = { sentToOwner: false, sentToCustomer: false };
+        var refreshedRow = sheet.getRange(existingRowIndex, 1, 1, INVOICE_PDF_COL).getValues()[0];
+        var updatedInv = buildInvoiceDataFromRow_(refreshedRow);
+        if (updatedInv && (updatedInv.shivsmaranQty + updatedInv.shambhusmaranQty + updatedInv.comboQty > 0)) {
+          var updatedArtifact = createInvoicePdfArtifact_(updatedInv);
+          updatedPdfResult = saveInvoicePdfToDrive_(updatedInv.orderId, updatedArtifact.pdfBlob);
+          if (updatedPdfResult.saved && updatedPdfResult.downloadUrl) {
+            setSheetInvoiceHyperlink_(sheet, existingRowIndex, updatedPdfResult.downloadUrl);
+          }
+          if (incomingPaid) {
+            updatedEmailResult = sendInvoiceEmails_(updatedInv, updatedArtifact);
+          }
+        }
+
+        return jsonResponse({
+          status: "success",
+          updated: true,
+          message: "Existing order payment status updated in Google Sheets!",
+          orderId: existingOrderId,
+          invoicePdf: updatedPdfResult,
+          emailResult: updatedEmailResult
+        });
+      }
+
+      var existingPdfResult = { saved: hasPdfLink };
+      if (!hasPdfLink) {
+        existingPdfResult = generateRowInvoicePdf_(sheet, existingRowIndex) || existingPdfResult;
+      }
+      return jsonResponse({
+        status: "success",
+        duplicate: true,
+        message: "Order payment already recorded in Google Sheets.",
+        orderId: existingOrderId,
+        invoicePdf: existingPdfResult
+      });
+    }
 
     // Append the row
     var newRow = [
@@ -580,6 +653,37 @@ function buildInvoiceHtml_(inv) {
 function authorizeEmail() {
   Logger.log("Remaining email quota: " + MailApp.getRemainingDailyQuota());
   Logger.log("Invoice folder ready: " + getOrCreateInvoiceFolder_().getName());
+}
+
+function isPaidStatus_(status) {
+  var normalized = String(status || "").trim().toLowerCase();
+  return normalized.indexOf("paid") !== -1 || normalized.indexOf("verified") !== -1;
+}
+
+function findExistingOrderRow_(sheet, orderId, utrNumber) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return -1;
+
+  var cleanOrderId = String(orderId || "").trim();
+  var cleanUtr = String(utrNumber || "").trim();
+  var hasValidUtr = Boolean(cleanUtr && cleanUtr !== "N/A");
+
+  var orderIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  var utrs = hasValidUtr ? sheet.getRange(2, 22, lastRow - 1, 1).getValues() : null;
+
+  for (var i = orderIds.length - 1; i >= 0; i--) {
+    var rowOrderId = String(orderIds[i][0] || "").trim();
+    if (cleanOrderId && rowOrderId === cleanOrderId) {
+      return i + 2;
+    }
+    if (utrs) {
+      var rowUtr = String(utrs[i][0] || "").trim();
+      if (rowUtr && rowUtr === cleanUtr) {
+        return i + 2;
+      }
+    }
+  }
+  return -1;
 }
 
 function stripInternalMetaNotes_(notes) {

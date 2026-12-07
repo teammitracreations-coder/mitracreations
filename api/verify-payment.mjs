@@ -5,6 +5,7 @@
 
 import crypto from "node:crypto";
 import { computeOrderTotals } from "./_pricing.mjs";
+import { buildSheetsOrderPayload, recordOrderToGoogleSheets } from "./_sheets.mjs";
 import { handleOptions, jsonResponse, parseJsonBody } from "./_utils.mjs";
 
 export function OPTIONS() {
@@ -77,12 +78,27 @@ export async function POST(request) {
       })
     : undefined;
 
+  let sheetsResult = { recorded: false, skipped: true };
+  if (body.order && typeof body.order === "object") {
+    const sheetsPayload = buildSheetsOrderPayload({
+      order: body.order,
+      totals,
+      orderId: body.order.orderId,
+      paymentId,
+      razorpayOrderId: orderId,
+      razorpaySignature: signature
+    });
+    sheetsResult = await recordOrderToGoogleSheets(sheetsPayload);
+  }
+
   return jsonResponse({
     status: "success",
     verified: true,
     message: "Payment verified successfully",
     order_id: orderId,
     payment_id: paymentId,
+    sheetsRecorded: Boolean(sheetsResult.recorded),
+    ...(sheetsResult.error ? { sheetsError: sheetsResult.error } : {}),
     ...(totals ? { totals } : {})
   });
 }

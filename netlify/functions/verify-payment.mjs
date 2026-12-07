@@ -5,37 +5,8 @@
  */
 
 import crypto from "node:crypto";
-
-const PRODUCTS = { shivsmaran: 249, shambhusmaran: 249, combo: 479 };
-const COUPONS = {
-  SWARAJYA10: { type: "percentage", value: 10 },
-  MITRA50: { type: "flat", value: 50, minSubtotal: 249 },
-  SHAMBHU15: { type: "percentage", value: 15 }
-};
-
-function computeTotals(body) {
-  const shivQty = Math.max(0, parseInt(body.shivsmaranQty, 10) || 0);
-  const shambhuQty = Math.max(0, parseInt(body.shambhusmaranQty, 10) || 0);
-  const comboQty = Math.max(0, parseInt(body.comboQty, 10) || 0);
-  const subtotal = shivQty * PRODUCTS.shivsmaran + shambhuQty * PRODUCTS.shambhusmaran + comboQty * PRODUCTS.combo;
-  const code = String(body.couponCode || "").trim().toUpperCase();
-  const coupon = COUPONS[code];
-  const discountAmount = coupon && (!coupon.minSubtotal || subtotal >= coupon.minSubtotal)
-    ? (coupon.type === "percentage" ? Math.round(subtotal * coupon.value / 100) : Math.min(subtotal, coupon.value))
-    : 0;
-  const shippingFee = String(body.state || "Maharashtra").trim().toLowerCase() === "maharashtra" ? 30 : 50;
-  return {
-    shivQty,
-    shambhuQty,
-    comboQty,
-    totalItems: shivQty + shambhuQty + comboQty * 2,
-    subtotal,
-    discountAmount,
-    shippingFee,
-    totalAmount: subtotal > 0 ? Math.max(1, subtotal - discountAmount + shippingFee) : 0,
-    appliedCoupon: coupon ? code : "None"
-  };
-}
+import { computeOrderTotals } from "../../api/_pricing.mjs";
+import { buildSheetsOrderPayload, recordOrderToGoogleSheets } from "../../api/_sheets.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -119,12 +90,37 @@ export default async (req) => {
     body.shambhusmaranQty !== undefined ||
     body.comboQty !== undefined;
 
+  const totals = hasQuantities
+    ? computeOrderTotals({
+        shivsmaranQty: body.shivsmaranQty,
+        shambhusmaranQty: body.shambhusmaranQty,
+        comboQty: body.comboQty,
+        couponCode: body.couponCode,
+        state: body.state
+      })
+    : undefined;
+
+  let sheetsResult = { recorded: false, skipped: true };
+  if (body.order && typeof body.order === "object") {
+    const sheetsPayload = buildSheetsOrderPayload({
+      order: body.order,
+      totals,
+      orderId: body.order.orderId,
+      paymentId,
+      razorpayOrderId: orderId,
+      razorpaySignature: signature
+    });
+    sheetsResult = await recordOrderToGoogleSheets(sheetsPayload);
+  }
+
   return Response.json({
     status: "success",
     verified: true,
     message: "Payment verified successfully",
     order_id: orderId,
     payment_id: paymentId,
-    ...(hasQuantities ? { totals: computeTotals(body) } : {})
+    sheetsRecorded: Boolean(sheetsResult.recorded),
+    ...(sheetsResult.error ? { sheetsError: sheetsResult.error } : {}),
+    ...(totals ? { totals } : {})
   }, { headers: corsHeaders });
 };
