@@ -226,4 +226,347 @@ document.addEventListener('DOMContentLoaded', function() {
       setTimeout(() => toast.remove(), 300);
     }, 3500);
   };
+
+  // 7. Product Card Page Deck (Bottom-Left Motion Blur Transitions)
+  const productDecks = Array.from(document.querySelectorAll('.product-image-deck[data-deck]'));
+  if (productDecks.length > 0) {
+    const deckStates = new Map();
+
+    const switchDeckSlide = (deck, targetRole) => {
+      const state = deckStates.get(deck);
+      if (!state) return;
+
+      const currentActive = deck.querySelector('.deck-slide.is-active');
+      const nextSlide = targetRole
+        ? deck.querySelector(`.deck-slide[data-slide-role="${targetRole}"]`)
+        : deck.querySelector('.deck-slide:not(.is-active)');
+
+      if (!nextSlide || nextSlide === currentActive) return;
+
+      window.clearTimeout(state.cleanupTimer);
+      deck.querySelectorAll('.deck-slide').forEach(slide => {
+        slide.classList.remove('is-exiting', 'is-entering');
+      });
+
+      if (currentActive) {
+        currentActive.classList.remove('is-active');
+        currentActive.classList.add('is-exiting');
+      }
+
+      nextSlide.classList.remove('is-standby');
+      nextSlide.classList.add('is-active', 'is-entering');
+      deck.classList.add('is-moving');
+
+      const header = deck.closest('.product-card-header');
+      const toggleBtn = header && header.querySelector('[data-deck-toggle]');
+      if (toggleBtn) {
+        const labelEl = toggleBtn.querySelector('[data-toggle-text]');
+        const nextRole = nextSlide.getAttribute('data-slide-role') || 'cover';
+        toggleBtn.setAttribute('data-showing', nextRole);
+        if (labelEl) {
+          labelEl.textContent = nextSlide.getAttribute('data-toggle-label') || 'पान पहा';
+        }
+      }
+
+      state.cleanupTimer = window.setTimeout(() => {
+        if (currentActive) {
+          currentActive.classList.remove('is-exiting');
+          currentActive.classList.add('is-standby');
+        }
+        nextSlide.classList.remove('is-entering');
+        deck.classList.remove('is-moving');
+      }, 620);
+    };
+
+    productDecks.forEach((deck, index) => {
+      const header = deck.closest('.product-card-header');
+      const toggleBtn = header && header.querySelector('[data-deck-toggle]');
+      const state = {
+        hovered: false,
+        manualUntil: 0,
+        cleanupTimer: null,
+        staggerMs: index * 900
+      };
+      deckStates.set(deck, state);
+
+      deck.addEventListener('click', () => {
+        const activeSlide = deck.querySelector('.deck-slide.is-active');
+        if (activeSlide && typeof window.openLightbox === 'function') {
+          window.openLightbox(
+            activeSlide.currentSrc || activeSlide.getAttribute('src'),
+            activeSlide.getAttribute('data-lightbox-title'),
+            activeSlide.getAttribute('data-lightbox-sub')
+          );
+        }
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', event => {
+          event.stopPropagation();
+          state.manualUntil = Date.now() + 10000;
+          switchDeckSlide(deck);
+        });
+      }
+
+      if (!prefersReducedMotion) {
+        deck.addEventListener('pointerenter', event => {
+          if (event.pointerType !== 'mouse') return;
+          state.hovered = true;
+          if (Date.now() > state.manualUntil) {
+            switchDeckSlide(deck, 'inner');
+          }
+        });
+        deck.addEventListener('pointerleave', event => {
+          if (event.pointerType !== 'mouse') return;
+          state.hovered = false;
+          if (Date.now() > state.manualUntil) {
+            switchDeckSlide(deck, 'cover');
+          }
+        });
+      }
+    });
+
+    if (!prefersReducedMotion) {
+      let decksInView = true;
+      if ('IntersectionObserver' in window && calendarsSection) {
+        const deckObserver = new IntersectionObserver(([entry]) => {
+          decksInView = entry.isIntersecting;
+        }, { threshold: 0.15 });
+        deckObserver.observe(calendarsSection);
+      }
+
+      productDecks.forEach(deck => {
+        const state = deckStates.get(deck);
+        window.setTimeout(() => {
+          window.setInterval(() => {
+            if (!decksInView || document.hidden || state.hovered || Date.now() < state.manualUntil) {
+              return;
+            }
+            switchDeckSlide(deck);
+          }, 4200);
+        }, 1600 + state.staggerMs);
+      });
+    }
+  }
+
+  // 8. Open Instagram Reels Directly in the Instagram Mobile App
+  document.querySelectorAll('.reel-app-link[data-reel-id]').forEach(link => {
+    link.addEventListener('click', event => {
+      const reelId = link.getAttribute('data-reel-id');
+      if (!reelId) return;
+      const canonicalUrl = `https://www.instagram.com/reel/${encodeURIComponent(reelId)}/`;
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (isAndroid) {
+        event.preventDefault();
+        window.location.href = `intent://www.instagram.com/reel/${encodeURIComponent(reelId)}/#Intent;package=com.instagram.android;scheme=https;S.browser_fallback_url=${encodeURIComponent(canonicalUrl)};end`;
+      } else if (isIOS) {
+        event.preventDefault();
+        window.location.href = canonicalUrl;
+      }
+    });
+  });
+
+  // 9. Customer Reviews — Seamless Auto-Slide + Manual Drag / Swipe / Buttons
+  const reviewsViewport = document.getElementById('reviews-viewport');
+  const reviewsTrack = document.getElementById('reviews-track');
+  const reviewsSection = document.getElementById('reviews');
+  if (reviewsViewport && reviewsTrack) {
+    const originalCards = Array.from(reviewsTrack.children);
+    if (originalCards.length > 0) {
+      const firstOriginal = originalCards[0];
+      const cloneCount = Math.min(
+        originalCards.length,
+        Math.max(3, Math.ceil((window.innerWidth || 1280) / 280) + 1)
+      );
+      for (let i = 0; i < cloneCount; i++) {
+        const clone = originalCards[i].cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        reviewsTrack.appendChild(clone);
+      }
+      const firstClone = reviewsTrack.children[originalCards.length];
+
+      let loopWidth = 0;
+      const measureLoop = () => {
+        if (firstOriginal && firstClone) {
+          loopWidth = firstClone.offsetLeft - firstOriginal.offsetLeft;
+        }
+      };
+      measureLoop();
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(measureLoop).observe(reviewsTrack);
+      } else {
+        window.addEventListener('resize', measureLoop);
+      }
+
+      let virtualScroll = reviewsViewport.scrollLeft;
+      let lastAppliedScroll = virtualScroll;
+      let isHovered = false;
+      let isTouching = false;
+      let isDragging = false;
+      let pauseUntil = 0;
+      let settleTimer = null;
+      let inView = false;
+      let rafId = null;
+      let lastTs = 0;
+
+      const pauseAuto = ms => {
+        pauseUntil = Math.max(pauseUntil, Date.now() + ms);
+      };
+
+      const wrapScroll = pos => {
+        if (!loopWidth) return pos;
+        let next = pos % loopWidth;
+        if (next < 0) next += loopWidth;
+        return next;
+      };
+
+      const setScrollImmediate = pos => {
+        const wrapped = wrapScroll(pos);
+        virtualScroll = wrapped;
+        lastAppliedScroll = wrapped;
+        reviewsViewport.scrollLeft = wrapped;
+      };
+
+      // Sync manual thumb swipe / trackpad / wheel scrolling without interrupting momentum
+      reviewsViewport.addEventListener('scroll', () => {
+        const current = reviewsViewport.scrollLeft;
+        if (Math.abs(current - lastAppliedScroll) <= 1.5) return;
+        virtualScroll = current;
+        lastAppliedScroll = current;
+        pauseAuto(1200);
+
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(() => {
+          if (!isTouching && !isDragging && loopWidth > 0 && reviewsViewport.scrollLeft >= loopWidth) {
+            setScrollImmediate(reviewsViewport.scrollLeft);
+          }
+        }, 160);
+      }, { passive: true });
+
+      reviewsViewport.addEventListener('wheel', () => {
+        pauseAuto(1400);
+      }, { passive: true });
+
+      reviewsViewport.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') isHovered = true;
+      });
+      reviewsViewport.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse') {
+          isHovered = false;
+          pauseAuto(600);
+        }
+      });
+      reviewsViewport.addEventListener('focusin', () => {
+        if (reviewsViewport.matches(':focus-visible')) isHovered = true;
+      });
+      reviewsViewport.addEventListener('focusout', () => {
+        isHovered = false;
+        pauseAuto(800);
+      });
+
+      // Mobile thumb swipe pause/resume
+      reviewsViewport.addEventListener('touchstart', () => {
+        isTouching = true;
+        pauseAuto(1500);
+      }, { passive: true });
+      const endTouch = () => {
+        isTouching = false;
+        virtualScroll = reviewsViewport.scrollLeft;
+        lastAppliedScroll = virtualScroll;
+        pauseAuto(1200);
+      };
+      reviewsViewport.addEventListener('touchend', endTouch, { passive: true });
+      reviewsViewport.addEventListener('touchcancel', endTouch, { passive: true });
+
+      // Desktop mouse click-and-drag sliding
+      let dragStartX = 0;
+      let dragStartScroll = 0;
+      reviewsViewport.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        isDragging = true;
+        dragStartX = event.clientX;
+        dragStartScroll = reviewsViewport.scrollLeft;
+        reviewsViewport.classList.add('is-dragging');
+        reviewsViewport.setPointerCapture(event.pointerId);
+        pauseAuto(2400);
+      });
+      reviewsViewport.addEventListener('pointermove', event => {
+        if (!isDragging) return;
+        const deltaX = event.clientX - dragStartX;
+        setScrollImmediate(dragStartScroll - deltaX);
+      });
+      const stopDrag = event => {
+        if (!isDragging) return;
+        isDragging = false;
+        reviewsViewport.classList.remove('is-dragging');
+        if (reviewsViewport.hasPointerCapture(event.pointerId)) {
+          reviewsViewport.releasePointerCapture(event.pointerId);
+        }
+        pauseAuto(1800);
+      };
+      reviewsViewport.addEventListener('pointerup', stopDrag);
+      reviewsViewport.addEventListener('pointercancel', stopDrag);
+
+      // Prev / Next slide buttons
+      document.querySelectorAll('[data-reviews-dir]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dir = btn.getAttribute('data-reviews-dir') === 'prev' ? -1 : 1;
+          const cardWidth = firstOriginal ? firstOriginal.getBoundingClientRect().width + 22 : 340;
+          pauseAuto(3200);
+
+          if (dir < 0 && reviewsViewport.scrollLeft < cardWidth && loopWidth > 0) {
+            setScrollImmediate(reviewsViewport.scrollLeft + loopWidth);
+          } else if (dir > 0 && loopWidth > 0 && reviewsViewport.scrollLeft >= loopWidth) {
+            setScrollImmediate(reviewsViewport.scrollLeft - loopWidth);
+          }
+
+          reviewsViewport.scrollBy({ left: dir * cardWidth, behavior: 'smooth' });
+        });
+      });
+
+      // Smooth rAF auto-slide (pauses off-screen, on hover/drag, and for reduced motion)
+      if (!prefersReducedMotion) {
+        const speedPxPerSec = 32;
+        const step = ts => {
+          if (!lastTs) lastTs = ts;
+          const dt = Math.min((ts - lastTs) / 1000, 0.08);
+          lastTs = ts;
+
+          if (inView && !document.hidden && !isHovered && !isTouching && !isDragging && Date.now() >= pauseUntil && loopWidth > 0) {
+            virtualScroll += speedPxPerSec * dt;
+            if (virtualScroll >= loopWidth) {
+              virtualScroll -= loopWidth;
+            }
+            lastAppliedScroll = virtualScroll;
+            reviewsViewport.scrollLeft = virtualScroll;
+          } else if (Date.now() < pauseUntil || isTouching || isDragging) {
+            virtualScroll = reviewsViewport.scrollLeft;
+            lastAppliedScroll = virtualScroll;
+          }
+
+          rafId = requestAnimationFrame(step);
+        };
+
+        if ('IntersectionObserver' in window && reviewsSection) {
+          const reviewsObserver = new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            if (inView && !rafId) {
+              lastTs = 0;
+              rafId = requestAnimationFrame(step);
+            } else if (!inView && rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          }, { threshold: 0.05 });
+          reviewsObserver.observe(reviewsSection);
+        } else {
+          inView = true;
+          rafId = requestAnimationFrame(step);
+        }
+      }
+    }
+  }
 });

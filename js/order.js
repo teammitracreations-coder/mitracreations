@@ -29,6 +29,9 @@ const OrderManager = {
     this.bindCoupon();
     this.calculateTotals();
     this.setupFormSubmit();
+    if (typeof CONFIG !== 'undefined' && typeof CONFIG.syncRemoteCoupons === 'function') {
+      CONFIG.syncRemoteCoupons();
+    }
   },
 
   hydrateCart: function() {
@@ -186,7 +189,10 @@ const OrderManager = {
           return;
         }
 
-        const coupon = CONFIG.coupons ? CONFIG.coupons[code] : null;
+        const activeCoupons = typeof CONFIG.getResolvedCoupons === 'function'
+          ? CONFIG.getResolvedCoupons()
+          : (CONFIG.coupons || {});
+        const coupon = activeCoupons[code] || null;
         if (!coupon) {
           self.showCouponMessage('अवैध कूपन कोड. कृपया योग्य कोड टाका.', 'error');
           return;

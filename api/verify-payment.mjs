@@ -4,8 +4,8 @@
  */
 
 import crypto from "node:crypto";
-import { computeOrderTotals } from "./_pricing.mjs";
-import { buildSheetsOrderPayload, recordOrderToGoogleSheets } from "./_sheets.mjs";
+import { computeOrderTotals, resolveActiveCoupons } from "./_pricing.mjs";
+import { buildSheetsOrderPayload, getGoogleSheetsWebhookUrl, recordOrderToGoogleSheets } from "./_sheets.mjs";
 import { handleOptions, jsonResponse, parseJsonBody } from "./_utils.mjs";
 
 export function OPTIONS() {
@@ -68,13 +68,18 @@ export async function POST(request) {
     body.shambhusmaranQty !== undefined ||
     body.comboQty !== undefined;
 
+  const couponsMap = hasQuantities && body.couponCode
+    ? await resolveActiveCoupons(getGoogleSheetsWebhookUrl())
+    : undefined;
+
   const totals = hasQuantities
     ? computeOrderTotals({
         shivsmaranQty: body.shivsmaranQty,
         shambhusmaranQty: body.shambhusmaranQty,
         comboQty: body.comboQty,
         couponCode: body.couponCode,
-        state: body.state
+        state: body.state,
+        couponsMap
       })
     : undefined;
 

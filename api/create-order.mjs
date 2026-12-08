@@ -3,23 +3,27 @@
  * Creates a Razorpay Order from product quantities and coupon, or explicit paise amount.
  */
 
-import { computeOrderTotals } from "./_pricing.mjs";
-import { buildRazorpayOrderNotes } from "./_sheets.mjs";
+import { computeOrderTotals, resolveActiveCoupons } from "./_pricing.mjs";
+import { buildRazorpayOrderNotes, getGoogleSheetsWebhookUrl } from "./_sheets.mjs";
 import { handleOptions, jsonResponse, parseJsonBody } from "./_utils.mjs";
 
-function computeOrderDetails(body) {
+async function computeOrderDetails(body) {
   const hasQuantities =
     body.shivsmaranQty !== undefined ||
     body.shambhusmaranQty !== undefined ||
     body.comboQty !== undefined;
 
   if (hasQuantities) {
+    const couponsMap = body.couponCode
+      ? await resolveActiveCoupons(getGoogleSheetsWebhookUrl())
+      : undefined;
     const totals = computeOrderTotals({
       shivsmaranQty: body.shivsmaranQty,
       shambhusmaranQty: body.shambhusmaranQty,
       comboQty: body.comboQty,
       couponCode: body.couponCode,
-      state: body.state
+      state: body.state,
+      couponsMap
     });
     return {
       totals,
@@ -53,7 +57,7 @@ export async function POST(request) {
     return jsonResponse({ error: "Invalid JSON body" }, 400);
   }
 
-  const { totals, amountInPaise } = computeOrderDetails(body);
+  const { totals, amountInPaise } = await computeOrderDetails(body);
   if (amountInPaise < 100) {
     return jsonResponse({ error: "Amount must be at least 100 paise (₹1)" }, 400);
   }

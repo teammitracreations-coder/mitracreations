@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/style.css?v=33">
+  <link rel="stylesheet" href="css/style.css?v=40">
   <link rel="stylesheet" href="css/components.css?v=30">
 
   <!-- Favicon -->
@@ -37,8 +37,10 @@
       <nav>
         <ul class="nav-links" id="nav-links">
           <li><a href="#home" class="nav-link">मुख्यपृष्ठ</a></li>
-          <li><a href="#about" class="nav-link">आमच्याविषयी</a></li>
           <li><a href="#calendars" class="nav-link">आमची दिनदर्शिका</a></li>
+          <li><a href="#about" class="nav-link">आमच्याविषयी</a></li>
+          <li><a href="#reviews" class="nav-link">अभिप्राय</a></li>
+          <li><a href="#watch-this" class="nav-link">हेही पहा</a></li>
           <li><a href="#contact" class="nav-link">संपर्क</a></li>
         </ul>
       </nav>
@@ -206,7 +208,6 @@
   <section class="section section-bg-alt" id="calendars">
     <div class="container">
       <div class="section-header">
-        <span class="section-tag">निर्मिती दर्शन</span>
         <h2 class="section-title">तुमची दिनदर्शिका निवडा</h2>
         <div class="royal-divider">
           <div class="line"></div>
@@ -224,10 +225,36 @@
         <!-- Product 1: Shivsmaran -->
         <article class="product-card shop-product-card" id="shivsmaran">
           <div class="product-card-header">
-            <div class="product-image-wrap">
-              <img src="assets/images/Marathi portrait desk calendar mockup.webp" alt="शिवस्मरण डेस्क दिनदर्शिका" width="1024" height="1536" loading="lazy">
+            <div class="product-image-wrap product-image-deck" data-deck="shivsmaran">
+              <img
+                src="assets/images/Marathi portrait desk calendar mockup.webp"
+                alt="शिवस्मरण डेस्क दिनदर्शिका मुखपृष्ठ"
+                class="deck-slide is-active"
+                data-slide-role="cover"
+                data-toggle-label="चैत्र पान पहा"
+                data-lightbox-title="शिवस्मरण डेस्क दिनदर्शिका"
+                data-lightbox-sub="छत्रपती शिवाजी महाराज जीवनगौरव"
+                width="680"
+                height="1020"
+                loading="lazy"
+                decoding="async">
+              <img
+                src="assets/images/shivsmaran-chaitra-mockup.webp"
+                alt="शिवस्मरण दिनदर्शिका — चैत्र महिना पान"
+                class="deck-slide is-standby"
+                data-slide-role="inner"
+                data-toggle-label="मुखपृष्ठ पहा"
+                data-lightbox-title="शिवस्मरण — चैत्र महिना"
+                data-lightbox-sub="स्वराज्याची शपथ व ऐतिहासिक दिनविशेष"
+                width="454"
+                height="640"
+                loading="lazy"
+                decoding="async">
             </div>
-            <!-- <button type="button" class="product-3d-control" aria-label="शिवस्मरण दिनदर्शिकेचे त्रिमितीय पूर्वदृश्य पाहा">↻ <span>3D दृश्य</span></button> -->
+            <button type="button" class="card-page-toggle" data-deck-toggle="shivsmaran" aria-label="शिवस्मरण मुखपृष्ठ आणि चैत्र पान बदला">
+              <span class="toggle-dot" aria-hidden="true"></span>
+              <span data-toggle-text>चैत्र पान पहा</span>
+            </button>
           </div>
           <div class="product-card-body">
             <h3 class="product-card-title">शिवस्मरण दिनदर्शिका</h3>
@@ -257,10 +284,36 @@
         <!-- Product 2: Shambhusmaran -->
         <article class="product-card shop-product-card" id="shambhusmaran">
           <div class="product-card-header">
-            <div class="product-image-wrap">
-              <img src="assets/images/Shambhusmaran portrait desk calendar mockup.webp" alt="शंभूस्मरण डेस्क दिनदर्शिका" width="1024" height="1536" loading="lazy">
+            <div class="product-image-wrap product-image-deck" data-deck="shambhusmaran">
+              <img
+                src="assets/images/Shambhusmaran portrait desk calendar mockup.webp"
+                alt="शंभूस्मरण डेस्क दिनदर्शिका मुखपृष्ठ"
+                class="deck-slide is-active"
+                data-slide-role="cover"
+                data-toggle-label="आषाढ पान पहा"
+                data-lightbox-title="शंभूस्मरण डेस्क दिनदर्शिका"
+                data-lightbox-sub="छत्रपती संभाजी महाराज जीवनगौरव"
+                width="680"
+                height="1020"
+                loading="lazy"
+                decoding="async">
+              <img
+                src="assets/images/shambhusmaran-ashadh-mockup.webp"
+                alt="शंभूस्मरण दिनदर्शिका — आषाढ महिना पान"
+                class="deck-slide is-standby"
+                data-slide-role="inner"
+                data-toggle-label="मुखपृष्ठ पहा"
+                data-lightbox-title="शंभूस्मरण — आषाढ महिना"
+                data-lightbox-sub="शंभूराजांचे पराक्रम व ऐतिहासिक दिनविशेष"
+                width="467"
+                height="640"
+                loading="lazy"
+                decoding="async">
             </div>
-            <!-- <button type="button" class="product-3d-control" aria-label="शंभूस्मरण दिनदर्शिकेचे त्रिमितीय पूर्वदृश्य पाहा">↻ <span>3D दृश्य</span></button> -->
+            <button type="button" class="card-page-toggle" data-deck-toggle="shambhusmaran" aria-label="शंभूस्मरण मुखपृष्ठ आणि आषाढ पान बदला">
+              <span class="toggle-dot" aria-hidden="true"></span>
+              <span data-toggle-text>आषाढ पान पहा</span>
+            </button>
           </div>
           <div class="product-card-body">
             <h3 class="product-card-title">शंभूस्मरण दिनदर्शिका</h3>
@@ -581,6 +634,358 @@
     </div>
   </template>
 
+  <!-- SECTION 5: CUSTOMER REVIEWS / TESTIMONIALS -->
+  <section class="section reviews-section" id="reviews" aria-label="ग्राहकांचे अभिप्राय">
+    <div class="container">
+      <div class="reviews-header-bar">
+        <div class="section-header">
+          <h2 class="section-title">मनापासून आलेल्या प्रतिक्रिया</h2>
+          <p class="section-desc">
+            शिवस्मरण आणि शंभूस्मरण दिनदर्शिका घराघरांत पोहोचल्यावर वाचकांनी व ग्राहकांनी व्यक्त केलेल्या अस्सल भावना.
+          </p>
+          <div class="royal-divider">
+            <div class="line"></div>
+            <div class="diamond"></div>
+            <div class="line"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reviews-controls-row">
+        <div class="reviews-nav-buttons" aria-label="अभिप्राय स्लायडर नियंत्रणे">
+          <button type="button" class="reviews-nav-btn" data-reviews-dir="prev" aria-label="मागील अभिप्राय पहा">‹</button>
+          <button type="button" class="reviews-nav-btn" data-reviews-dir="next" aria-label="पुढील अभिप्राय पहा">›</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="reviews-marquee-shell">
+      <div class="reviews-track-viewport" id="reviews-viewport" tabindex="0" aria-roledescription="carousel" aria-label="ग्राहक अभिप्राय">
+        <div class="reviews-marquee-track" id="reviews-track">
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              शिवस्मरणची संकल्पना खूप आवडली. प्रत्येक महिन्यातील ऐतिहासिक संदर्भ आणि त्याची केलेली मांडणी विशेष आहे. रोज तारीख पाहताना आपल्या इतिहासाचीही आठवण होते. खरंच एक वेगळा उपक्रम!
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>अमोल देशमुख</strong>
+                <span>इतिहास अभ्यासक</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              मराठी महिने, तिथी, सणवार या सगळ्या गोष्टी व्यवस्थित दिल्या आहेत. पूर्वी आपण वापरायचो तशी मराठी दिनदर्शिका आणि त्यासोबत शिवरायांचा इतिहास, हे संयोजन छान वाटलं. घरात लावल्यापासून रोज उपयोग होतो.
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>शरद कुलकर्णी</strong>
+                <span>निवृत्त शिक्षक</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              शिवस्मरण आणि शंभूस्मरण दोन्हीही पाहिल्या. दोन्हींची मांडणी अप्रतिम आहे. विशेष म्हणजे फक्त ऐतिहासिक फोटो न देता त्यामागचा संदर्भही दिला आहे. यंदा स्वतःसाठी घेतल्या, पुढच्या वेळी मित्रांनाही भेट देणार आहे.
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>आदित्य पाटील</strong>
+                <span>सॉफ्टवेअर इंजिनिअर</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              मुलांना आपल्या महापुरुषांचा इतिहास सांगण्यासाठी अशा गोष्टींची नक्कीच मदत होते. घरात शिवस्मरण लावली आहे. रोज नजर पडली की एखादा प्रसंग मुलांशी बोलता येतो. ही कल्पना खूप आवडली.
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>मृणाल जोशी</strong>
+                <span>गृहिणी</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              नातेवाईकांना दिवाळीच्या निमित्ताने भेट देण्यासाठी शिवस्मरणची निवड केली होती. सर्वांनाच आवडली. नेहमीच्या भेटवस्तूंपेक्षा काहीतरी अर्थपूर्ण आणि आपल्या संस्कृतीशी जोडलेली भेट देता आली, याचा आनंद आहे.
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>निलेश कदम</strong>
+                <span>व्यावसायिक</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              मराठी तिथी, सण-उत्सव आणि आपल्या इतिहासाची सांगड घालण्याचा प्रयत्न खूप छान आहे. शिवस्मरण ही केवळ दिनदर्शिका न राहता आपल्या परंपरेची आठवण करून देणारी गोष्ट वाटते.
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>प्रसाद खरे</strong>
+                <span>मराठी साहित्यप्रेमी</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              प्रॉडक्ट हातात मिळाल्यावर अपेक्षेपेक्षा चांगलं वाटलं. छपाईचा दर्जा, फोटो आणि रंगसंगती सगळंच व्यवस्थित आहे. टेबलवर ठेवल्यावरही खूप छान दिसते. छोट्या गोष्टींचीही काळजी घेतल्याचं जाणवतं.
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>सौरभ शिंदे</strong>
+                <span>ग्राफिक डिझायनर</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              मागच्या वर्षी शिवस्मरण घेतली होती, त्यामुळे यंदाही ऑर्डर केली. यावेळीही निराशा झाली नाही. प्रत्येक वर्षी अशी दिनदर्शिका मिळत राहावी, हीच अपेक्षा!
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>मंदार कुलकर्णी</strong>
+                <span>बँक कर्मचारी</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              शंभूराजांच्या जीवनातील प्रसंग इतक्या सुंदर पद्धतीने मांडले आहेत की प्रत्येक पान पाहताना थोडं थांबून वाचावंसं वाटतं. विशेषतः माहितीची निवड आवडली. खूप छान उपक्रम!
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>रोहित मोहिते</strong>
+                <span>स्पर्धा परीक्षा विद्यार्थी</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              आमच्या संस्थेच्या वतीने शिवस्मरण आणि शंभूस्मरणच्या एकत्रित ऑर्डर दिल्या होत्या. ऑर्डरपासून डिलिव्हरीपर्यंत सर्व प्रक्रिया व्यवस्थित पार पडली. दिनदर्शिकांचा दर्जा चांगला असल्याने ज्यांना भेट दिली त्यांच्याकडूनही सकारात्मक प्रतिसाद मिळाला.
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>संदीप जाधव</strong>
+                <span>संस्थाचालक</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              शिवस्मरण आणि शंभूस्मरण दोन्ही घरी ठेवल्या आहेत. दोन्हींचा विषय वेगळा असला तरी मांडणी आणि माहिती देण्याची पद्धत सारखीच सुंदर आहे. आपल्या इतिहासातील दोन महत्त्वाच्या व्यक्तिमत्त्वांची आठवण वर्षभर राहते.
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>अभिजित सावंत</strong>
+                <span>शिक्षक</span>
+              </div>
+            </footer>
+          </article>
+
+          <article class="editorial-review-card">
+            <div class="editorial-review-top">
+              <span class="editorial-quote-mark" aria-hidden="true">“</span>
+            </div>
+            <p class="editorial-review-body">
+              कॅलेंडर खूप आवडलं. आकार छान आहे आणि माहितीही व्यवस्थित दिली आहे. पॅकिंगसुद्धा चांगलं होतं. एकूण पैसे वसूल!
+            </p>
+            <footer class="editorial-review-footer">
+              <div>
+                <strong>स्वप्नील पवार</strong>
+                <span>उद्योजक</span>
+              </div>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="heritage-divider" aria-hidden="true"></div>
+
+  <!-- SECTION 6: WATCH THIS / INSTAGRAM REELS -->
+  <section class="section section-bg-alt watch-this-section" id="watch-this">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">हेही पहा (Watch This)</h2>
+        <p class="section-desc">
+          मित्र क्रिएशन्सच्या दिनदर्शिकांची झलक, ऐतिहासिक संकल्पना आणि निर्मितीप्रवास पाहण्यासाठी खालील रील निवडा.
+        </p>
+        <div class="royal-divider">
+          <div class="line"></div>
+          <div class="diamond"></div>
+          <div class="line"></div>
+        </div>
+      </div>
+
+      <p class="reel-scroll-hint">तिन्ही रील्स पाहण्यासाठी स्वाइप करा <span aria-hidden="true">→</span></p>
+
+      <div class="reels-grid">
+        <!-- Reel 1 -->
+        <article class="reel-card" data-reel-id="DVLruFZDBai" data-reel-url="https://www.instagram.com/reel/DVLruFZDBai/">
+          <a
+            href="https://www.instagram.com/reel/DVLruFZDBai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="reel-embed-stage reel-app-link"
+            data-reel-id="DVLruFZDBai"
+            aria-label="पहिली इन्स्टाग्राम रील Instagram अ‍ॅपमध्ये पहा">
+            <img
+              src="assets/images/Marathi heritage desk calendars.webp"
+              alt="मित्र क्रिएशन्स दिनदर्शिका इन्स्टाग्राम रील १"
+              class="reel-facade-bg"
+              loading="lazy"
+              decoding="async">
+            <div class="reel-facade-overlay">
+              <div class="reel-facade-top">
+                <span class="reel-account-pill">@mitra_creations_26</span>
+                <span class="reel-badge-pill">Reel</span>
+              </div>
+              <span class="reel-play-trigger">
+                <span class="reel-play-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/>
+                  </svg>
+                </span>
+                <span class="reel-play-label">रील पहा</span>
+              </span>
+              <div class="reel-facade-caption">
+                <strong>शिवस्मरण व शंभूस्मरण</strong>
+                <span>अस्सल मराठी टेबल दिनदर्शिका झलक</span>
+              </div>
+            </div>
+          </a>
+          <div class="reel-card-footer">
+            <a href="https://www.instagram.com/reel/DVLruFZDBai/" target="_blank" rel="noopener noreferrer" class="reel-external-link reel-app-link" data-reel-id="DVLruFZDBai">Instagram अ‍ॅपमध्ये पहा ↗</a>
+          </div>
+        </article>
+
+        <!-- Reel 2 -->
+        <article class="reel-card" data-reel-id="DUC4MxAiFRe" data-reel-url="https://www.instagram.com/reel/DUC4MxAiFRe/">
+          <a
+            href="https://www.instagram.com/reel/DUC4MxAiFRe/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="reel-embed-stage reel-app-link"
+            data-reel-id="DUC4MxAiFRe"
+            aria-label="दुसरी इन्स्टाग्राम रील Instagram अ‍ॅपमध्ये पहा">
+            <img
+              src="assets/images/shivsmaran-chaitra-mockup.webp"
+              alt="शिवस्मरण चैत्र महिना इन्स्टाग्राम रील २"
+              class="reel-facade-bg reel-facade-bg-contain"
+              loading="lazy"
+              decoding="async">
+            <div class="reel-facade-overlay">
+              <div class="reel-facade-top">
+                <span class="reel-account-pill">@mitra_creations_26</span>
+                <span class="reel-badge-pill">Reel</span>
+              </div>
+              <span class="reel-play-trigger">
+                <span class="reel-play-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/>
+                  </svg>
+                </span>
+                <span class="reel-play-label">रील पहा</span>
+              </span>
+              <div class="reel-facade-caption">
+                <strong>ऐतिहासिक पानांची झलक</strong>
+                <span>शिवशक, तिथी व पराक्रमाचे प्रसंग</span>
+              </div>
+            </div>
+          </a>
+          <div class="reel-card-footer">
+            <a href="https://www.instagram.com/reel/DUC4MxAiFRe/" target="_blank" rel="noopener noreferrer" class="reel-external-link reel-app-link" data-reel-id="DUC4MxAiFRe">Instagram अ‍ॅपमध्ये पहा ↗</a>
+          </div>
+        </article>
+
+        <!-- Reel 3 -->
+        <article class="reel-card" data-reel-id="DT7B0IRiLsK" data-reel-url="https://www.instagram.com/reel/DT7B0IRiLsK/">
+          <a
+            href="https://www.instagram.com/reel/DT7B0IRiLsK/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="reel-embed-stage reel-app-link"
+            data-reel-id="DT7B0IRiLsK"
+            aria-label="तिसरी इन्स्टाग्राम रील Instagram अ‍ॅपमध्ये पहा">
+            <img
+              src="assets/images/shambhusmaran-ashadh-mockup.webp"
+              alt="शंभूस्मरण आषाढ महिना इन्स्टाग्राम रील ३"
+              class="reel-facade-bg reel-facade-bg-contain"
+              loading="lazy"
+              decoding="async">
+            <div class="reel-facade-overlay">
+              <div class="reel-facade-top">
+                <span class="reel-account-pill">@mitra_creations_26</span>
+                <span class="reel-badge-pill">Reel</span>
+              </div>
+              <span class="reel-play-trigger">
+                <span class="reel-play-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/>
+                  </svg>
+                </span>
+                <span class="reel-play-label">रील पहा</span>
+              </span>
+              <div class="reel-facade-caption">
+                <strong>शंभूस्मरण व शिवस्मरण</strong>
+                <span>संस्कृती आणि स्वराज्याचा गौरव</span>
+              </div>
+            </div>
+          </a>
+          <div class="reel-card-footer">
+            <a href="https://www.instagram.com/reel/DT7B0IRiLsK/" target="_blank" rel="noopener noreferrer" class="reel-external-link reel-app-link" data-reel-id="DT7B0IRiLsK">Instagram अ‍ॅपमध्ये पहा ↗</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <div class="heritage-divider heritage-divider-footer" aria-hidden="true"></div>
 
   <!-- CONTACT / FOOTER -->
@@ -603,6 +1008,8 @@
             <li><a href="#home">मुख्यपृष्ठ</a></li>
             <li><a href="#about">आमच्याविषयी</a></li>
             <li><a href="#calendars">आमची दिनदर्शिका</a></li>
+            <li><a href="#reviews">ग्राहक अभिप्राय</a></li>
+            <li><a href="#watch-this">हेही पहा (Watch This)</a></li>
             <li><a href="checkout.html">चेकआउट करा</a></li>
           </ul>
         </div>
@@ -732,10 +1139,10 @@
 
   <!-- Scripts -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="js/config.js?v=18"></script>
+  <script src="js/config.js?v=20"></script>
   <script src="js/invoice.js?v=9"></script>
-  <script src="js/order.js?v=17"></script>
-  <script src="js/app.js?v=13"></script>
+  <script src="js/order.js?v=18"></script>
+  <script src="js/app.js?v=19"></script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>

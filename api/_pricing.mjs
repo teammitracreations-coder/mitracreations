@@ -27,10 +27,42 @@ export function getShippingFee(state) {
   return normalizeState(state) === "maharashtra" ? SHIPPING.maharashtra : SHIPPING.otherState;
 }
 
+let cachedCoupons = null;
+let cachedCouponsAt = 0;
+const COUPON_CACHE_TTL_MS = 20000;
+
+/**
+ * Resolves live coupons from Google Sheets Web App (?action=list_coupons) with brief cache & static fallback.
+ */
+export async function resolveActiveCoupons(webhookUrl) {
+  const url = String(webhookUrl || "").trim();
+  if (!url) return COUPONS;
+  if (cachedCoupons && Date.now() - cachedCouponsAt < COUPON_CACHE_TTL_MS) {
+    return cachedCoupons;
+  }
+
+  try {
+    const sep = url.includes("?") ? "&" : "?";
+    const resp = await fetch(`${url}${sep}action=list_coupons`, {
+      method: "GET",
+      signal: AbortSignal.timeout(4000)
+    });
+    const data = await resp.json().catch(() => null);
+    if (resp.ok && data && data.status === "success" && data.coupons && typeof data.coupons === "object") {
+      cachedCoupons = data.coupons;
+      cachedCouponsAt = Date.now();
+      return cachedCoupons;
+    }
+  } catch (err) {
+    // Fall back cleanly to static COUPONS
+  }
+  return cachedCoupons || COUPONS;
+}
+
 /**
  * Computes authoritative order totals in INR from product quantities and coupon code.
  */
-export function computeOrderTotals({ shivsmaranQty, shambhusmaranQty, comboQty, couponCode, state }) {
+export function computeOrderTotals({ shivsmaranQty, shambhusmaranQty, comboQty, couponCode, state, couponsMap }) {
   const shivQty = Math.max(0, parseInt(shivsmaranQty, 10) || 0);
   const shambhuQty = Math.max(0, parseInt(shambhusmaranQty, 10) || 0);
   const normalizedComboQty = Math.max(0, parseInt(comboQty, 10) || 0);
@@ -53,8 +85,9 @@ export function computeOrderTotals({ shivsmaranQty, shambhusmaranQty, comboQty, 
     };
   }
 
+  const activeCoupons = couponsMap && typeof couponsMap === "object" ? couponsMap : COUPONS;
   const normalizedCode = String(couponCode || "").trim().toUpperCase();
-  const coupon = normalizedCode ? COUPONS[normalizedCode] : null;
+  const coupon = normalizedCode ? activeCoupons[normalizedCode] : null;
   let discountAmount = 0;
   let appliedCoupon = "None";
 

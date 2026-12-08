@@ -30,6 +30,8 @@
 
 // Target sheet name inside your workbook (will be created automatically if not present)
 var SHEET_NAME = "Orders";
+var COUPONS_SHEET_NAME = "Coupons";
+var DEFAULT_ADMIN_PASSWORD_HASH = "e136f7af8f84a86db66a4f87cc9a436b7a20f1a114115adca55b747d1b693dc2";
 var INVOICE_FOLDER_NAME = "Mitra Creations Invoices";
 var INVOICE_PDF_COL = 25;
 var INVOICE_PDF_HEADER = "इन्व्हॉइस PDF (Invoice PDF)";
@@ -83,7 +85,8 @@ function handleCreateRazorpayOrder(data) {
   var subtotal = (shivQty * RZP_PRODUCTS.shivsmaran.price) + (shambhuQty * RZP_PRODUCTS.shambhusmaran.price) + (comboQty * RZP_PRODUCTS.combo.price);
   var couponCode = String(data.couponCode || "").trim().toUpperCase();
   var discount = 0;
-  var coupon = couponCode ? RZP_COUPONS[couponCode] : null;
+  var activeCoupons = getActiveCouponsMap_();
+  var coupon = couponCode ? activeCoupons[couponCode] : null;
   if (coupon && (!coupon.minSubtotal || subtotal >= coupon.minSubtotal)) {
     discount = coupon.type === "percentage"
       ? Math.round((subtotal * coupon.value) / 100)
@@ -187,6 +190,15 @@ function doPost(e) {
     }
     if (data.action === "verify_razorpay_payment") {
       return handleVerifyRazorpayPayment(data);
+    }
+    if (data.action === "verify_admin") {
+      return jsonResponse({ status: "success", authorized: isAdminPasswordValid_(data.password) });
+    }
+    if (data.action === "save_coupon") {
+      return handleSaveCoupon_(data);
+    }
+    if (data.action === "delete_coupon") {
+      return handleDeleteCoupon_(data);
     }
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -430,6 +442,13 @@ function doPost(e) {
  * Handle GET requests (useful for testing if the Webhook URL is healthy)
  */
 function doGet(e) {
+  if (e && e.parameter && e.parameter.action === "list_coupons") {
+    return jsonResponse({
+      status: "success",
+      coupons: getActiveCouponsMap_()
+    });
+  }
+
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var mailAuthorized = false;
   var mailQuotaRemaining = null;
@@ -933,4 +952,125 @@ function sendInvoiceEmails_(inv, existingArtifact) {
   }
 
   return result;
+}
+
+function sha256Hex_(input) {
+  var rawBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(input || ""), Utilities.Charset.UTF_8);
+  return rawBytes.map(function(b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? "0" + v : v;
+  }).join("");
+}
+
+function isAdminPasswordValid_(password) {
+  var provided = String(password || "");
+  if (!provided) return false;
+  var configured = PropertiesService.getScriptProperties().getProperty("ADMIN_PASSWORD");
+  if (configured) {
+    return provided === configured;
+  }
+  return sha256Hex_(provided) === DEFAULT_ADMIN_PASSWORD_HASH;
+}
+
+function getOrSeedCouponsSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(COUPONS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(COUPONS_SHEET_NAME);
+    sheet.getRange(1, 1, 1, 5).setValues([["Code", "Type", "Value", "MinSubtotal", "Description"]]);
+    sheet.setFrozenRows(1);
+    var seedRows = [
+      ["SWARAJYA10", "percentage", 10, 0, "१०% विशेष सवलत (10% Off)"],
+      ["MITRA50", "flat", 50, 249, "₹50 Flat Off"],
+      ["SHAMBHU15", "percentage", 15, 0, "१५% विशेष सवलत (15% Off)"]
+    ];
+    sheet.getRange(2, 1, seedRows.length, 5).setValues(seedRows);
+  }
+  return sheet;
+}
+
+function getActiveCouponsMap_() {
+  var map = {};
+  try {
+    var sheet = getOrSeedCouponsSheet_();
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) return map;
+    var values = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
+    for (var i = 0; i < values.length; i++) {
+      var code = String(values[i][0] || "").trim().toUpperCase();
+      if (!code) continue;
+      var type = String(values[i][1] || "percentage").trim().toLowerCase() === "flat" ? "flat" : "percentage";
+      var value = Number(values[i][2]) || 0;
+      var minSubtotal = Math.max(0, Number(values[i][3]) || 0);
+      var description = String(values[i][4] || "").trim();
+      if (value > 0) {
+        map[code] = {
+          code: code,
+          type: type,
+          value: value,
+          description: description || (type === "percentage" ? (value + "% Off") : ("₹" + value + " Flat Off"))
+        };
+        if (minSubtotal > 0) map[code].minSubtotal = minSubtotal;
+      }
+    }
+  } catch (err) {
+    return RZP_COUPONS;
+  }
+  return map;
+}
+
+function handleSaveCoupon_(data) {
+  if (!isAdminPasswordValid_(data.password)) {
+    return jsonResponse({ status: "error", code: "UNAUTHORIZED", error: "Invalid admin password" });
+  }
+  var coupon = data.coupon || {};
+  var code = String(coupon.code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  var type = coupon.type === "flat" ? "flat" : "percentage";
+  var value = Math.round(Number(coupon.value) || 0);
+  var minSubtotal = Math.max(0, Math.round(Number(coupon.minSubtotal) || 0));
+  var description = String(coupon.description || "").trim();
+  if (!code || code.length < 3 || value <= 0 || (type === "percentage" && value > 90)) {
+    return jsonResponse({ status: "error", error: "Invalid coupon fields" });
+  }
+
+  var sheet = getOrSeedCouponsSheet_();
+  var lastRow = sheet.getLastRow();
+  var rowIndex = -1;
+  if (lastRow >= 2) {
+    var codes = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < codes.length; i++) {
+      if (String(codes[i][0] || "").trim().toUpperCase() === code) {
+        rowIndex = i + 2;
+        break;
+      }
+    }
+  }
+  var rowData = [[code, type, value, minSubtotal, description]];
+  if (rowIndex !== -1) {
+    sheet.getRange(rowIndex, 1, 1, 5).setValues(rowData);
+  } else {
+    sheet.appendRow(rowData[0]);
+  }
+  return jsonResponse({ status: "success", coupons: getActiveCouponsMap_() });
+}
+
+function handleDeleteCoupon_(data) {
+  if (!isAdminPasswordValid_(data.password)) {
+    return jsonResponse({ status: "error", code: "UNAUTHORIZED", error: "Invalid admin password" });
+  }
+  var code = String(data.code || "").trim().toUpperCase();
+  if (!code) {
+    return jsonResponse({ status: "error", error: "Missing coupon code" });
+  }
+  var sheet = getOrSeedCouponsSheet_();
+  var lastRow = sheet.getLastRow();
+  if (lastRow >= 2) {
+    var codes = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = codes.length - 1; i >= 0; i--) {
+      if (String(codes[i][0] || "").trim().toUpperCase() === code) {
+        sheet.deleteRow(i + 2);
+      }
+    }
+  }
+  return jsonResponse({ status: "success", coupons: getActiveCouponsMap_() });
 }

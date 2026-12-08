@@ -29,7 +29,7 @@ const CONFIG = {
   },
 
   googleSheets: {
-    webhookUrl: "https://script.google.com/macros/s/AKfycbyaIldJabNB0oDyU40GB3wdeBPTbqVzlTwxYUbvpPPzRTFzBTfy_gsg3YOmzWG8ETuG4Q/exec"
+    webhookUrl: "https://script.google.com/macros/s/AKfycbxBJKwwHDEFhipObCDKOvazh6KAm03mSWc7cti3GEfbjnjxnkpXRGiett_o-mCIbJMUWA/exec"
   },
 
   payment: {
@@ -114,6 +114,83 @@ const CONFIG = {
 };
 
 if (typeof window !== 'undefined') {
+  const DEFAULT_COUPONS = JSON.parse(JSON.stringify(CONFIG.coupons || {}));
+  const COUPON_STORAGE_KEY = 'mitra_admin_coupons_v1';
+
+  CONFIG.couponStorageKey = COUPON_STORAGE_KEY;
+  CONFIG.defaultCoupons = DEFAULT_COUPONS;
+  CONFIG._remoteCoupons = null;
+
+  CONFIG.getLocalCouponState = function() {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(COUPON_STORAGE_KEY) || '{}');
+      return {
+        coupons: parsed && typeof parsed.coupons === 'object' && parsed.coupons ? parsed.coupons : {},
+        deletedDefaults: Array.isArray(parsed && parsed.deletedDefaults) ? parsed.deletedDefaults : []
+      };
+    } catch (e) {
+      return { coupons: {}, deletedDefaults: [] };
+    }
+  };
+
+  CONFIG.saveLocalCouponState = function(state) {
+    try {
+      window.localStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify({
+        coupons: (state && state.coupons) || {},
+        deletedDefaults: Array.isArray(state && state.deletedDefaults) ? state.deletedDefaults : []
+      }));
+    } catch (e) {
+      console.warn('Unable to save coupon state:', e);
+    }
+  };
+
+  CONFIG.getResolvedCoupons = function() {
+    const localState = CONFIG.getLocalCouponState();
+    const deletedSet = new Set(localState.deletedDefaults.map(c => String(c || '').trim().toUpperCase()));
+    const merged = {};
+
+    if (CONFIG._remoteCoupons && typeof CONFIG._remoteCoupons === 'object') {
+      Object.entries(CONFIG._remoteCoupons).forEach(([code, item]) => {
+        const key = String(code || '').trim().toUpperCase();
+        if (key && item && !deletedSet.has(key)) merged[key] = item;
+      });
+    } else {
+      Object.entries(DEFAULT_COUPONS).forEach(([code, item]) => {
+        const key = String(code || '').trim().toUpperCase();
+        if (key && !deletedSet.has(key)) merged[key] = item;
+      });
+    }
+
+    Object.entries(localState.coupons).forEach(([code, item]) => {
+      const key = String(code || '').trim().toUpperCase();
+      if (key && item && !deletedSet.has(key)) merged[key] = item;
+    });
+
+    CONFIG.coupons = merged;
+    return merged;
+  };
+
+  CONFIG.syncRemoteCoupons = async function() {
+    const webhookUrl = CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl;
+    if (!webhookUrl || typeof window.fetch !== 'function') {
+      return { synced: false, coupons: CONFIG.getResolvedCoupons() };
+    }
+
+    try {
+      const sep = webhookUrl.includes('?') ? '&' : '?';
+      const resp = await window.fetch(`${webhookUrl}${sep}action=list_coupons`, { method: 'GET' });
+      const data = await resp.json().catch(() => null);
+      if (resp.ok && data && data.status === 'success' && data.coupons && typeof data.coupons === 'object') {
+        CONFIG._remoteCoupons = data.coupons;
+        return { synced: true, coupons: CONFIG.getResolvedCoupons() };
+      }
+    } catch (err) {
+      // Silent fallback to defaults/localStorage
+    }
+    return { synced: false, coupons: CONFIG.getResolvedCoupons() };
+  };
+
+  CONFIG.getResolvedCoupons();
   window.CONFIG = CONFIG;
 }
 if (typeof module !== 'undefined' && module.exports) {

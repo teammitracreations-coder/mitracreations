@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | मित्र क्रिएशन्स</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/assets/images/logo.png">
+  <style>
+    :root {
+      --maroon: #541B20;
+      --maroon-btn: #701F28;
+      --gold: #B38A46;
+      --ivory: #F3EBDD;
+      --card: #FFFDF8;
+      --border: #E3D6BE;
+      --text: #292725;
+      --muted: #71675C;
+      --success: #285B32;
+      --error: #A6262A;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--ivory);
+      color: var(--text);
+      font-family: 'Mukta', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      padding: 24px 16px 48px;
+    }
+
+    .admin-shell {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .admin-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .admin-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-brand-left img {
+      height: 40px;
+      width: auto;
+    }
+
+    .admin-brand-left h1 {
+      font-size: 1.25rem;
+      color: var(--maroon);
+      font-weight: 800;
+    }
+
+    .admin-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(70, 42, 24, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .admin-login-card {
+      max-width: 420px;
+      margin: 48px auto 0;
+    }
+
+    .admin-card h2 {
+      font-size: 1.2rem;
+      color: var(--maroon);
+      margin-bottom: 6px;
+    }
+
+    .admin-subtext {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FFF;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(179, 138, 70, 0.16);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid var(--maroon-btn);
+      border-radius: 9px;
+      background: var(--maroon-btn);
+      color: #FFF5DE;
+      font: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--maroon);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .btn-ghost {
+      padding: 7px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FAF3E5;
+      color: var(--maroon);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-danger {
+      padding: 6px 12px;
+      border: 1px solid #E6BABA;
+      border-radius: 8px;
+      background: #FFF3F2;
+      color: var(--error);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: #FDE3E1;
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .status-banner.is-visible {
+      display: block;
+    }
+
+    .status-banner.is-success {
+      background: #EDF6E9;
+      border: 1px solid #BFD8BA;
+      color: var(--success);
+    }
+
+    .status-banner.is-error {
+      background: #FFF1F0;
+      border: 1px solid #E8C5C5;
+      color: var(--error);
+    }
+
+    .status-banner.is-info {
+      background: #FAF3E5;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FAF3E5;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .coupon-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .coupon-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FAF6ED;
+    }
+
+    .coupon-row-info strong {
+      display: inline-block;
+      color: var(--maroon);
+      font-size: 1rem;
+      letter-spacing: 0.6px;
+    }
+
+    .coupon-row-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #EDF3E8;
+      color: var(--success);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .coupon-row-meta {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+      .admin-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="admin-shell">
+    <!-- Login View -->
+    <section class="admin-card admin-login-card" id="admin-login-section">
+      <h2>अ‍ॅडमिन प्रवेश (Admin Access)</h2>
+      <p class="admin-subtext">कूपन कोड तयार करण्यासाठी किंवा हटवण्यासाठी पासवर्ड टाका.</p>
+      <form id="admin-login-form" autocomplete="off">
+        <div class="field-group">
+          <label for="admin-password-input">पासवर्ड (Password)</label>
+          <input type="password" id="admin-password-input" class="field-input" placeholder="Admin password" required autofocus>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:14px;">प्रवेश करा</button>
+        <div class="status-banner" id="login-status" role="alert"></div>
+      </form>
+    </section>
+
+    <!-- Admin Panel View -->
+    <section id="admin-panel-section" hidden>
+      <header class="admin-brand-bar">
+        <div class="admin-brand-left">
+          <img src="/assets/images/logo.png" alt="MITRA CREATIONS">
+          <h1>कूपन व्यवस्थापन</h1>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="sync-pill" id="sync-status-pill">Local + Config</span>
+          <button type="button" class="btn-ghost" id="btn-admin-logout">लॉगआउट</button>
+        </div>
+      </header>
+
+      <!-- Create Coupon Card -->
+      <div class="admin-card">
+        <h2>नवीन कूपन कोड तयार करा</h2>
+        <p class="admin-subtext">येथे तयार केलेला कोड तात्काळ चेकआउटवर लागू होईल.</p>
+        <form id="create-coupon-form" autocomplete="off">
+          <div class="field-grid">
+            <div class="field-group">
+              <label for="new-coupon-code">कूपन कोड (Coupon Code) *</label>
+              <input type="text" id="new-coupon-code" class="field-input" placeholder="उदा. DIWALI20" maxlength="24" style="text-transform:uppercase; font-weight:700;" required>
+            </div>
+            <div class="field-group">
+              <label for="new-coupon-type">सूट प्रकार (Type) *</label>
+              <select id="new-coupon-type" class="field-input">
+                <option value="percentage">टक्केवारी (% Off)</option>
+                <option value="flat">निश्चित रक्कम (₹ Flat Off)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="new-coupon-value">मूल्य (Value) *</label>
+              <input type="number" id="new-coupon-value" class="field-input" min="1" max="5000" placeholder="उदा. 10 किंवा 50" required>
+            </div>
+            <div class="field-group">
+              <label for="new-coupon-min">किमान ऑर्डर रक्कम (₹ Min Order)</label>
+              <input type="number" id="new-coupon-min" class="field-input" min="0" value="0" placeholder="0 (पर्यायी)">
+            </div>
+            <div class="field-group field-full">
+              <label for="new-coupon-desc">तपशील (Description - पर्यायी)</label>
+              <input type="text" id="new-coupon-desc" class="field-input" maxlength="80" placeholder="उदा. दिवाळी विशेष २०% सवलत">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="btn-create-coupon" style="margin-top:16px;">+ कूपन तयार करा</button>
+          <div class="status-banner" id="admin-action-status" role="status"></div>
+        </form>
+      </div>
+
+      <!-- Active Coupons List Card -->
+      <div class="admin-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div>
+            <h2>सक्रिय कूपन कोड</h2>
+            <p class="admin-subtext" style="margin-bottom:0;">सध्या ग्राहकांसाठी उपलब्ध असलेले कोड</p>
+          </div>
+          <a href="/checkout.html" class="btn-ghost" target="_blank" rel="noopener noreferrer">चेकआउट पहा ↗</a>
+        </div>
+        <div class="coupon-list" id="admin-coupon-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/config.js?v=20"></script>
+  <script src="/admin/admin.js?v=2"></script>
+</body>
+</html>
