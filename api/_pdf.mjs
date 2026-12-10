@@ -314,6 +314,41 @@ export function buildInvoicePdfBuffer({ order = {}, totals, paymentId }) {
   return Buffer.from(parts.join(""), "utf8");
 }
 
+/**
+ * Uploads the generated PDF buffer to Vercel Blob (when BLOB_READ_WRITE_TOKEN is set)
+ * and returns a short, public CDN .pdf URL (<120 chars) safe for Fast2SMS & Meta.
+ */
+export async function uploadInvoicePdfToBlob({ order = {}, totals, paymentId }) {
+  const token = String(readEnv("BLOB_READ_WRITE_TOKEN") || "").trim();
+  if (!token) return "";
+
+  const pdfBuffer = buildInvoicePdfBuffer({ order, totals, paymentId });
+  const safeOrderId = String(order.orderId || `MC-${Date.now()}`).replace(/[^A-Za-z0-9_-]/g, "");
+  const blobPath = `invoices/${safeOrderId}.pdf`;
+
+  try {
+    const resp = await fetch(`https://blob.vercel-storage.com/${blobPath}`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "x-api-version": "7",
+        "content-type": "application/pdf",
+        "x-add-random-suffix": "1"
+      },
+      body: pdfBuffer,
+      signal: AbortSignal.timeout(7000)
+    });
+    const data = await resp.json().catch(() => null);
+    if (resp.ok && data && data.url) {
+      return String(data.url);
+    }
+    console.warn("Vercel Blob PDF upload failed:", resp.status, data);
+  } catch (err) {
+    console.warn("Vercel Blob PDF upload error:", err?.message || err);
+  }
+  return "";
+}
+
 function signEncodedPayload(encoded) {
   const secret = getPdfSigningSecret();
   if (!secret) return "";

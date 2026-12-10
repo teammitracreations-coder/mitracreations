@@ -6,7 +6,7 @@
  */
 
 import { computeOrderTotals, PRODUCTS } from "./_pricing.mjs";
-import { createSignedInvoicePdfUrl } from "./_pdf.mjs";
+import { createSignedInvoicePdfUrl, uploadInvoicePdfToBlob } from "./_pdf.mjs";
 
 const FAST2SMS_WHATSAPP_URL = "https://www.fast2sms.com/dev/whatsapp";
 const DEFAULT_FAST2SMS_TEMPLATE_ID = "51255";
@@ -178,9 +178,14 @@ export async function sendInvoiceViaFast2Sms({
     explicitPhoneId || readEnv("FAST2SMS_WHATSAPP_PHONE_ID") || ""
   ).trim();
 
+  const blobPdfUrl = (!pdfUrl && !order.invoicePdfUrl)
+    ? await uploadInvoicePdfToBlob({ order, totals: resolvedTotals, paymentId })
+    : "";
+
   const mediaUrl = String(
     pdfUrl ||
     order.invoicePdfUrl ||
+    blobPdfUrl ||
     createSignedInvoicePdfUrl({
       order,
       totals: resolvedTotals,
