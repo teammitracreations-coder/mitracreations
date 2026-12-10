@@ -1,6 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/invoices/:token",
+      "destination": "/api/invoice-pdf?t=:token"
+    }
+  ],
   "headers": [
     {
       "source": "/assets/images/(.*)",

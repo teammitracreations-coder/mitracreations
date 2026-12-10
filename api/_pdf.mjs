@@ -362,7 +362,7 @@ export function createSignedInvoicePdfUrl({ order = {}, totals, paymentId, baseU
   const encoded = Buffer.from(JSON.stringify(compact), "utf8").toString("base64url");
   const sig = signEncodedPayload(encoded);
   const origin = String(baseUrl || "https://www.mitracreations.com").replace(/\/+$/, "");
-  return `${origin}/api/invoice-pdf?p=${encodeURIComponent(encoded)}&s=${encodeURIComponent(sig)}`;
+  return `${origin}/invoices/${encoded}.${sig}.pdf`;
 }
 
 /**
