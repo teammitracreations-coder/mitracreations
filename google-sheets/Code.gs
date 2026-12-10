@@ -756,6 +756,11 @@ function saveInvoicePdfToDrive_(orderId, pdfBlob) {
     }
 
     var file = folder.createFile(pdfBlob);
+    try {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (shareErr) {
+      Logger.log("Invoice Drive sharing note: " + shareErr.toString());
+    }
     var fileId = file.getId();
     out.saved = true;
     out.fileId = fileId;

@@ -9,6 +9,7 @@ import crypto from "node:crypto";
 import { computeOrderTotals } from "./_pricing.mjs";
 import { buildSheetsOrderPayload, recordOrderToGoogleSheets } from "./_sheets.mjs";
 import { handleOptions, jsonResponse } from "./_utils.mjs";
+import { resolvePublicBaseUrl, sendInvoiceViaFast2Sms } from "./_whatsapp.mjs";
 
 export function OPTIONS() {
   return handleOptions();
@@ -136,11 +137,28 @@ export async function POST(request) {
     );
   }
 
+  let whatsappResult = { sent: false, skipped: true };
+  const isDuplicateOrder = Boolean(sheetsResult?.response?.duplicate);
+  if (!isDuplicateOrder && sheetsPayload.phone) {
+    try {
+      whatsappResult = await sendInvoiceViaFast2Sms({
+        order: sheetsPayload,
+        totals,
+        paymentId: payment.id,
+        baseUrl: resolvePublicBaseUrl(request)
+      });
+    } catch (waErr) {
+      console.warn("Webhook WhatsApp invoice note:", waErr?.message || waErr);
+      whatsappResult = { sent: false, error: waErr?.message || String(waErr) };
+    }
+  }
+
   return jsonResponse({
     status: "ok",
     event: eventType,
     orderId: internalOrderId,
     paymentId: payment.id,
-    sheetsRecorded: true
+    sheetsRecorded: true,
+    whatsappSent: Boolean(whatsappResult.sent)
   });
 }

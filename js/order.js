@@ -704,6 +704,7 @@ const OrderManager = {
             orderData.razorpaySignature = response.razorpay_signature;
             orderData.paymentVerified = true;
             orderData.sheetsRecorded = Boolean(verifyData.sheetsRecorded);
+            orderData.whatsappSent = Boolean(verifyData.whatsappSent);
             if (verifyData.totals) {
               orderData.subtotal = verifyData.totals.subtotal;
               orderData.discountAmount = verifyData.totals.discountAmount;
@@ -772,10 +773,10 @@ const OrderManager = {
 
       if (!statusEl) return;
 
-      if (result.sentToCustomer && result.sentToBusiness) {
-        statusEl.textContent = `✅ इन्व्हॉइस WhatsApp (+91 ${orderData.phone}) व ईमेल (${orderData.email}) वर पाठवला आहे.`;
-      } else if (result.sentToCustomer || result.sentToBusiness) {
-        statusEl.textContent = `✅ इन्व्हॉइस पाठवला आहे (ईमेल: ${orderData.email}).`;
+      if (result.sentToCustomer) {
+        statusEl.textContent = orderData.email
+          ? `✅ PDF पावती WhatsApp (+91 ${orderData.phone}) आणि ईमेल (${orderData.email}) वर पाठवली आहे.`
+          : `✅ PDF पावती आपल्या WhatsApp (+91 ${orderData.phone}) वर पाठवली आहे.`;
       } else if (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && orderData.email) {
         statusEl.textContent = `📧 PDF इन्व्हॉइस आपल्या ईमेलवर (${orderData.email}) पाठवला आहे! खालील बटनावरूनही PDF डाउनलोड करू शकता.`;
       } else {
@@ -871,9 +872,15 @@ const OrderManager = {
 
     const emailStatusEl = document.getElementById('success-email-status') || document.getElementById('success-whatsapp-status');
     if (emailStatusEl) {
-      emailStatusEl.textContent = (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && order.email)
-        ? `📧 PDF पावती आपल्या ईमेलवर (${order.email}) पाठवली आहे. खालील बटनावरूनही थेट PDF डाउनलोड करू शकता.`
-        : '📄 खालील बटनावरून आपली पावती (PDF) डाउनलोड करा.';
+      if (order.whatsappSent) {
+        emailStatusEl.textContent = (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && order.email)
+          ? `✅ PDF पावती WhatsApp (+91 ${order.phone}) आणि ईमेल (${order.email}) वर पाठवली आहे.`
+          : `✅ PDF पावती आपल्या WhatsApp (+91 ${order.phone}) वर पाठवली आहे.`;
+      } else {
+        emailStatusEl.textContent = (CONFIG.googleSheets && CONFIG.googleSheets.webhookUrl && order.email)
+          ? `📧 PDF पावती आपल्या ईमेलवर (${order.email}) पाठवली आहे. खालील बटनावरूनही थेट PDF डाउनलोड करू शकता.`
+          : '📄 खालील बटनावरून आपली पावती (PDF) डाउनलोड करा.';
+      }
     }
 
     if (typeof InvoiceManager !== 'undefined' && InvoiceManager.prepareInvoicePdf) {

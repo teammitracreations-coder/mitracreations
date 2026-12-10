@@ -7,6 +7,7 @@
 import crypto from "node:crypto";
 import { computeOrderTotals } from "../../api/_pricing.mjs";
 import { buildSheetsOrderPayload, recordOrderToGoogleSheets } from "../../api/_sheets.mjs";
+import { resolvePublicBaseUrl, sendInvoiceViaFast2Sms } from "../../api/_whatsapp.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -101,6 +102,7 @@ export default async (req) => {
     : undefined;
 
   let sheetsResult = { recorded: false, skipped: true };
+  let whatsappResult = { sent: false, skipped: true };
   if (body.order && typeof body.order === "object") {
     const sheetsPayload = buildSheetsOrderPayload({
       order: body.order,
@@ -111,6 +113,21 @@ export default async (req) => {
       razorpaySignature: signature
     });
     sheetsResult = await recordOrderToGoogleSheets(sheetsPayload);
+
+    const isDuplicateOrder = Boolean(sheetsResult?.response?.duplicate);
+    if (!isDuplicateOrder && sheetsPayload.phone) {
+      try {
+        whatsappResult = await sendInvoiceViaFast2Sms({
+          order: sheetsPayload,
+          totals,
+          paymentId,
+          baseUrl: resolvePublicBaseUrl(req)
+        });
+      } catch (waErr) {
+        console.warn("WhatsApp invoice send note:", waErr?.message || waErr);
+        whatsappResult = { sent: false, error: waErr?.message || String(waErr) };
+      }
+    }
   }
 
   return Response.json({
@@ -120,7 +137,9 @@ export default async (req) => {
     order_id: orderId,
     payment_id: paymentId,
     sheetsRecorded: Boolean(sheetsResult.recorded),
+    whatsappSent: Boolean(whatsappResult.sent),
     ...(sheetsResult.error ? { sheetsError: sheetsResult.error } : {}),
+    ...(whatsappResult.error ? { whatsappError: whatsappResult.error } : {}),
     ...(totals ? { totals } : {})
   }, { headers: corsHeaders });
 };

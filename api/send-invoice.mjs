@@ -1,48 +1,25 @@
 /**
  * Vercel Serverless Function: /api/send-invoice
- * Dispatches the generated order invoice via Meta WhatsApp Cloud API to both
- * the customer's WhatsApp number and the Mitra Creations business WhatsApp number.
+ * Dispatches the PDF order invoice via Fast2SMS WhatsApp template ("invoice", ID 51255)
+ * or Meta WhatsApp Cloud API fallback.
  */
 
-import { computeOrderTotals, PRODUCTS } from "./_pricing.mjs";
+import { computeOrderTotals } from "./_pricing.mjs";
 import { handleOptions, jsonResponse, parseJsonBody } from "./_utils.mjs";
+import {
+  buildItemsSummary,
+  normalizeWhatsAppPhone,
+  PRODUCTS,
+  resolvePublicBaseUrl,
+  sendInvoiceViaFast2Sms
+} from "./_whatsapp.mjs";
 
 const DEFAULT_BUSINESS_WHATSAPP = "917823088724";
 const DEFAULT_TEMPLATE_NAME = "mitra_order_invoice";
 const DEFAULT_TEMPLATE_LANG = "en";
 const DEFAULT_API_VERSION = "v23.0";
-const FAST2SMS_WHATSAPP_ENDPOINT = "https://www.fast2sms.com/dev/whatsapp-bulk";
 
-/**
- * Normalizes an Indian mobile number to WhatsApp digits without '+' (e.g., 919876543210).
- */
-export function normalizeWhatsAppPhone(raw) {
-  const digits = String(raw || "").replace(/[^0-9]/g, "");
-  if (digits.length === 10) {
-    return "91" + digits;
-  }
-  if (digits.length === 11 && digits.startsWith("0")) {
-    return "91" + digits.slice(1);
-  }
-  if (digits.length >= 11 && digits.length <= 15) {
-    return digits;
-  }
-  return "";
-}
-
-function buildItemsSummary(totals) {
-  const parts = [];
-  if (totals.shivQty > 0) {
-    parts.push(`Shivsmaran x${totals.shivQty} (₹${totals.shivQty * PRODUCTS.shivsmaran.price})`);
-  }
-  if (totals.shambhuQty > 0) {
-    parts.push(`Shambhusmaran x${totals.shambhuQty} (₹${totals.shambhuQty * PRODUCTS.shambhusmaran.price})`);
-  }
-  if (totals.comboQty > 0) {
-    parts.push(`Combo x${totals.comboQty} (₹${totals.comboQty * PRODUCTS.combo.price})`);
-  }
-  return parts.join(", ");
-}
+export { normalizeWhatsAppPhone };
 
 function buildTextInvoice(order, totals) {
   const locationParts = [order.address, order.city, order.district, order.state]
@@ -74,7 +51,7 @@ function buildTextInvoice(order, totals) {
   return lines.filter(Boolean).join("\n");
 }
 
-function buildMessagePayload({ to, order, totals, sendMode, templateName, templateLang }) {
+function buildMetaMessagePayload({ to, order, totals, sendMode, templateName, templateLang }) {
   if (sendMode === "text") {
     return {
       messaging_product: "whatsapp",
@@ -86,6 +63,12 @@ function buildMessagePayload({ to, order, totals, sendMode, templateName, templa
       }
     };
   }
+
+  const itemsText = [
+    totals.shivQty > 0 ? `Shivsmaran x${totals.shivQty} (₹${totals.shivQty * PRODUCTS.shivsmaran.price})` : "",
+    totals.shambhuQty > 0 ? `Shambhusmaran x${totals.shambhuQty} (₹${totals.shambhuQty * PRODUCTS.shambhusmaran.price})` : "",
+    totals.comboQty > 0 ? `Combo x${totals.comboQty} (₹${totals.comboQty * PRODUCTS.combo.price})` : ""
+  ].filter(Boolean).join(", ");
 
   const locationSummary = [order.city, order.pincode].filter(Boolean).join(" - ") || "India";
   return {
@@ -101,7 +84,7 @@ function buildMessagePayload({ to, order, totals, sendMode, templateName, templa
           parameters: [
             { type: "text", text: String(order.name || "Customer").slice(0, 100) },
             { type: "text", text: String(order.orderId || "").slice(0, 60) },
-            { type: "text", text: buildItemsSummary(totals).slice(0, 200) },
+            { type: "text", text: itemsText.slice(0, 200) },
             { type: "text", text: `₹${totals.totalAmount}` },
             { type: "text", text: String(order.paymentStatus || "Recorded").slice(0, 80) },
             { type: "text", text: locationSummary.slice(0, 120) }
@@ -112,7 +95,7 @@ function buildMessagePayload({ to, order, totals, sendMode, templateName, templa
   };
 }
 
-async function sendToRecipient({ endpoint, token, payload }) {
+async function sendToMetaRecipient({ endpoint, token, payload }) {
   const resp = await fetch(endpoint, {
     method: "POST",
     headers: {
@@ -129,66 +112,6 @@ async function sendToRecipient({ endpoint, token, payload }) {
     messageId: data?.messages?.[0]?.id || null,
     error: resp.ok ? null : data?.error?.message || "Meta WhatsApp API error"
   };
-}
-
-async function sendViaFast2SmsWhatsApp({
-  apiKey,
-  phoneNumberId,
-  templateId,
-  order,
-  totals,
-  customerPhone,
-  businessPhone
-}) {
-  const to10 = (digits) => (digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits);
-  const locationSummary = [order.city, order.pincode].filter(Boolean).join(" - ") || "India";
-  const vars = [
-    String(order.name || "Customer").replace(/\|/g, " ").slice(0, 100),
-    String(order.orderId || "").slice(0, 60),
-    buildItemsSummary(totals).replace(/\|/g, " ").slice(0, 200),
-    `Rs.${totals.totalAmount}`,
-    String(order.paymentStatus || "Recorded").replace(/\|/g, " ").slice(0, 80),
-    locationSummary.replace(/\|/g, " ").slice(0, 120)
-  ].join("|");
-
-  const targets = [{ role: "customer", numbers: to10(customerPhone) }];
-  if (businessPhone && businessPhone !== customerPhone) {
-    targets.push({ role: "business", numbers: to10(businessPhone) });
-  }
-
-  const resp = await fetch(FAST2SMS_WHATSAPP_ENDPOINT, {
-    method: "POST",
-    headers: {
-      Authorization: apiKey,
-      "Content-Type": "application/json",
-      Accept: "application/json"
-    },
-    body: JSON.stringify({
-      route: "v3",
-      phone_number_id: String(phoneNumberId),
-      requests: targets.map(({ numbers }) => ({
-        message_id: String(templateId),
-        numbers,
-        variables_values: vars
-      }))
-    })
-  });
-
-  const data = await resp.json().catch(() => ({}));
-  const ok = resp.ok && data.return !== false;
-  const results = {
-    customer: { ok, status: resp.status, data }
-  };
-  results.business = businessPhone === customerPhone ? results.customer : { ok, status: resp.status, data };
-
-  return jsonResponse({
-    sent: ok,
-    configured: true,
-    provider: "fast2sms",
-    sentToCustomer: ok,
-    sentToBusiness: ok,
-    results
-  });
 }
 
 export function OPTIONS() {
@@ -208,35 +131,27 @@ export async function POST(request) {
   }
 
   const totals = computeOrderTotals({
-    shivsmaranQty: order.shivsmaranQty,
-    shambhusmaranQty: order.shambhusmaranQty,
+    shivsmaranQty: order.rawShivsmaranQty ?? order.shivsmaranQty,
+    shambhusmaranQty: order.rawShambhusmaranQty ?? order.shambhusmaranQty,
     comboQty: order.comboQty,
-    couponCode: order.appliedCoupon !== "None" ? order.appliedCoupon : "",
+    couponCode: order.appliedCoupon && order.appliedCoupon !== "None" ? order.appliedCoupon : "",
     state: order.state
   });
   if (totals.totalItems <= 0) {
     return jsonResponse({ error: "Order must contain at least 1 item" }, 400);
   }
 
-  const businessPhone = normalizeWhatsAppPhone(
-    process.env.WHATSAPP_BUSINESS_NUMBER || DEFAULT_BUSINESS_WHATSAPP
-  );
-
   const fast2SmsKey = process.env.FAST2SMS_API_KEY;
-  const fast2SmsPhoneId = process.env.FAST2SMS_WHATSAPP_PHONE_ID;
-  const fast2SmsTemplateId = process.env.FAST2SMS_WHATSAPP_TEMPLATE_ID;
-
-  if (fast2SmsKey && fast2SmsPhoneId && fast2SmsTemplateId) {
+  if (fast2SmsKey) {
     try {
-      return await sendViaFast2SmsWhatsApp({
-        apiKey: fast2SmsKey,
-        phoneNumberId: fast2SmsPhoneId,
-        templateId: fast2SmsTemplateId,
+      const dispatch = await sendInvoiceViaFast2Sms({
         order,
         totals,
-        customerPhone,
-        businessPhone
+        paymentId: order.razorpayPaymentId || order.utrNumber,
+        baseUrl: resolvePublicBaseUrl(request),
+        pdfUrl: body?.pdfUrl || body?.mediaUrl || order.invoicePdfUrl
       });
+      return jsonResponse(dispatch, dispatch.sent ? 200 : 502);
     } catch (err) {
       return jsonResponse({
         sent: false,
@@ -258,6 +173,10 @@ export async function POST(request) {
       message: "WhatsApp API credentials are not configured yet."
     });
   }
+
+  const businessPhone = normalizeWhatsAppPhone(
+    process.env.WHATSAPP_BUSINESS_NUMBER || DEFAULT_BUSINESS_WHATSAPP
+  );
   const apiVersion = process.env.WHATSAPP_API_VERSION || DEFAULT_API_VERSION;
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME || DEFAULT_TEMPLATE_NAME;
   const templateLang = process.env.WHATSAPP_TEMPLATE_LANG || DEFAULT_TEMPLATE_LANG;
@@ -273,7 +192,7 @@ export async function POST(request) {
   await Promise.all(
     targets.map(async ({ role, to }) => {
       try {
-        const payload = buildMessagePayload({
+        const payload = buildMetaMessagePayload({
           to,
           order,
           totals,
@@ -281,7 +200,7 @@ export async function POST(request) {
           templateName,
           templateLang
         });
-        results[role] = await sendToRecipient({ endpoint, token, payload });
+        results[role] = await sendToMetaRecipient({ endpoint, token, payload });
       } catch (err) {
         results[role] = { ok: false, error: err.message };
       }
